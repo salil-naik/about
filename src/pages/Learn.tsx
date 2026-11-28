@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, X, Code2, FileText, Globe, LineChart, PenLine, Trophy, Video } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { trackCourseStep, trackCourseVisit, type CoursePage } from "../analytics/mixpanel";
 import InterestForm from "../components/InterestForm";
 import { companies, CTA, Eyebrow, InstructorSection, TestimonialsSection, useLearnMotion } from "./learn-parts";
 import "./learn.css";
@@ -108,6 +109,14 @@ export default function Learn() {
 }
 
 export function LearnPage({ c }: { c: Cohort }) {
+  const page: CoursePage = c === indiaCohort ? "course" : "learn";
+  useEffect(() => trackCourseVisit(page), [page]);
+  const trackWaitlistClick = (event: MouseEvent<HTMLElement>) => {
+    const link = (event.target as Element).closest('a[href="#interest"]');
+    if (!link) return;
+    const placement = link.closest(".learn-nav") ? "navigation" : link.closest(".learn-enrollment") ? "enrollment card" : "hero";
+    trackCourseStep(page, "Waitlist Clicked", placement);
+  };
   const dates = range(c.start);
   const dayDate = (day: number) => fmt(c.start + (day - 1) * DAY, { weekday: "short", month: "short", day: "numeric" });
   const dayParts = (day: number) => { const t = c.start + (day - 1) * DAY; return { weekday: fmt(t, { weekday: "narrow" }), date: new Date(t).getUTCDate() }; };
@@ -116,7 +125,7 @@ export function LearnPage({ c }: { c: Cohort }) {
   const { scrolled, active } = useLearnMotion(nav);
   const [selected, setSelected] = useState(0);
   const current = sessions[selected];
-  return <main className="learn-page learn-warm" id="top">
+  return <main className="learn-page learn-warm" id="top" onClick={trackWaitlistClick}>
     <div className="learn-ambient" aria-hidden="true" />
     <header className={`learn-nav${scrolled ? " is-scrolled" : ""}`}>
       <div className="learn-wrap learn-nav-inner">
@@ -239,7 +248,7 @@ export function LearnPage({ c }: { c: Cohort }) {
     <section className="learn-section learn-interest" id="interest">
       <div className="learn-wrap learn-interest-grid">
         <div><span className="learn-badge"><span className="learn-dot" /> Introductory cohort · {dates}</span><h2>Your idea deserves<br /><em>a first version.</em></h2><p>Fourteen days, five live classes, one product you ship. Join the waitlist for the schedule and enrollment details. Attend the first two classes free, then decide whether to continue.</p><div className="learn-interest-facts"><span>{dates}</span><span>First 2 classes free</span><span>{priceText} <s>{wasText}</s> to continue</span><span>No payment today</span></div></div>
-        <div className="learn-reveal" style={{ ["--d" as string]: ".1s" }}><InterestForm phonePlaceholder={c.phonePlaceholder} endpoint={c === indiaCohort ? "/api/course-interest" : "/api/interest"} /></div>
+        <div className="learn-reveal" style={{ ["--d" as string]: ".1s" }}><InterestForm page={page} phonePlaceholder={c.phonePlaceholder} endpoint={c === indiaCohort ? "/api/course-interest" : "/api/interest"} /></div>
       </div>
     </section>
     <footer className="learn-footer learn-wrap"><a className="learn-brand" href="/"><span>Learn <em>with</em> Salil</span></a><span>14 Days of Product Engineering · Introductory cohort {dates}</span><a href="#top">Back to top ↑</a></footer>
