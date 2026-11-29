@@ -1,5 +1,6 @@
 import { SiteLayout } from "./components/SiteLayout";
 import About from "./pages/About";
+import BipsBurps from "./pages/BipsBurps";
 import LifePainterly from "./pages/LifePainterly";
 import Learn, { indiaCohort, LearnPage } from "./pages/Learn";
 import Thoughts from "./pages/Thoughts";
@@ -15,6 +16,11 @@ export default function App() {
   if (path === "/learn") {
     document.title = "Learn with Salil";
     return <Learn />;
+  }
+
+  if (["/bips&burps", "/bips%26burps", "/bips-burps"].includes(path)) {
+    document.title = "Bips & Burps";
+    return <BipsBurps />;
   }
 
   if (path === "/course") {
