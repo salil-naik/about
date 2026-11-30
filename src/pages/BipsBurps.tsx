@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 // Soft gate only: the slide images are still public files under /bips-burps/.
 const PASSWORD = "blocks2026";
 const KEY = "bips-burps-unlocked";
-const SLIDES = Array.from({ length: 10 }, (_, i) => `/bips-burps/slide-${i + 1}.jpg`);
+const SLIDES = Array.from({ length: 8 }, (_, i) => `/bips-burps/slide-${i + 1}.jpg`);
 
 export default function BipsBurps() {
   const [unlocked, setUnlocked] = useState(() => {
