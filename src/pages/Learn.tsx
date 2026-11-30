@@ -21,7 +21,7 @@ export type Cohort = {
 };
 
 export const globalCohort: Cohort = {
-  start: Date.UTC(2026, 11, 4), // Friday, Dec 4, 2026
+  start: Date.UTC(2026, 11, 10), // Thursday, Dec 10, 2026
   currency: "$", price: "49", was: "100",
   payBy: "in USDC or USDT on Base",
   payHelp: " New to crypto or can’t pay in it? Our team will help you pay.",
