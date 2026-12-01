@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { PfLink } from "./nav";
 
-export const INK = "#100E0C";
-export const BONE = "#F1EADB";
+/** warm light theme: cream paper, warm near-black ink */
+export const PAPER = "#F3ECDF";
+export const INK = "#1C1713";
 
 export function useDubaiTime() {
   const fmt = () =>

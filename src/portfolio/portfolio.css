@@ -211,8 +211,7 @@ html.lenis body {
 }
 .pf-hero-body {
   position: absolute;
-  z-index: 6; /* above the trail; the blend inverts the text wherever a cover passes under it */
-  mix-blend-mode: difference;
+  z-index: 6; /* above the trail, so covers pass behind the text */
   pointer-events: none;
   left: var(--gut);
   right: var(--gut);
@@ -305,7 +304,7 @@ html.lenis body {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(96px, 8.6vw, 150px);
+  width: clamp(130px, 11.5vw, 210px);
   opacity: 0;
   transform-origin: 50% 50%; /* shrinks toward the point it is chasing */
   will-change: transform, opacity;
@@ -318,6 +317,7 @@ html.lenis body {
   height: auto;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
+  box-shadow: 0 12px 28px -14px rgb(52 36 12 / 0.45);
 }
 .pf-tcap {
   display: block;
@@ -441,7 +441,7 @@ div.pf-row {
   overflow: hidden;
   opacity: 0;
   scale: 0.8;
-  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+  box-shadow: 0 24px 60px -24px rgb(52 36 12 / 0.45);
   transition: opacity 0.35s ease, scale 0.6s var(--ease);
 }
 .pf-peek[data-show] {

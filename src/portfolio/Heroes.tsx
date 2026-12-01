@@ -4,12 +4,12 @@ import { all } from "./data";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Each phrase borrows the colour of a project it points at. */
+/** Each phrase borrows the (deepened, so it reads on paper) colour of a project it points at. */
 const phrases = [
-  { t: "trading terminals", c: "#D8FF5C" },
-  { t: "open-source widgets", c: "#9A8CFF" },
-  { t: "interfaces for crypto", c: "#47C2B2" },
-  { t: "things that should exist", c: "#FF7A4D" },
+  { t: "trading terminals", c: "#5C8A00" },
+  { t: "open-source widgets", c: "#6A55E8" },
+  { t: "interfaces for crypto", c: "#13867A" },
+  { t: "things that should exist", c: "#E0502A" },
 ];
 
 function RollingWord() {
@@ -64,21 +64,21 @@ function RollingWord() {
  * Each project owns one card that is re-used. Without a mouse (touch, or before the first move)
  * a ghost cursor drifts through the hero and leaves the tail itself.
  */
-const LIFE = 1700; // ms
-const POOL = 18; // cards in flight at once (projects repeat)
-const EMIT_EVERY = 80; // ms between new cards while the cursor moves
-const LAG = 950; // how far back along the path the oldest card sits, ms
-const HISTORY = 2400; // ms of cursor path kept
+const LIFE = 2500; // ms
+const POOL = 26; // cards in flight at once (projects repeat)
+const EMIT_EVERY = 105; // ms between new cards while the cursor moves
+const LAG = 1300; // how far back along the path the oldest card sits, ms
+const HISTORY = 3600; // ms of cursor path kept
 
 const easeOutCubic = (u: number) => 1 - (1 - u) ** 3;
 const easeInOut = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
 const clamp01 = (u: number) => Math.min(1, Math.max(0, u));
 
-/** big flare at birth, then a steep taper down to a spark */
+/** big flare at birth, then a taper that ends at half size */
 function lifeScale(t: number) {
   if (t < 0.09) return 0.5 + 0.62 * easeOutCubic(t / 0.09);
   if (t < 0.18) return 1.12 - 0.12 * easeInOut((t - 0.09) / 0.09);
-  return Math.max(0.06, 1 - 0.94 * clamp01((t - 0.18) / 0.82) ** 0.9);
+  return 1 - 0.5 * clamp01((t - 0.18) / 0.82) ** 0.9; // ends at half size, not a speck
 }
 function lifeOpacity(t: number) {
   const rise = clamp01(t / 0.07);

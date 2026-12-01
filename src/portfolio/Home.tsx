@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Cover } from "./covers";
 import { all, earlier, featured, type Project } from "./data";
-import { BONE, INK, SiteFooter, Topbar } from "./Chrome";
+import { INK, PAPER, SiteFooter, Topbar } from "./Chrome";
 import { useReveal } from "./hooks";
 import { Hero } from "./Heroes";
 import { PfLink } from "./nav";
@@ -110,7 +110,7 @@ function Work({ active, setActive }: { active: Project | null; setActive: (p: Pr
       <div className="pf-peek" ref={peek} data-show={active ? "" : undefined} aria-hidden>
         {all.map((p) => (
           <span key={p.slug} className="pf-peek-layer" data-on={active?.slug === p.slug ? "" : undefined}>
-            <Cover p={p} />
+            <Cover p={p} invert />
           </span>
         ))}
       </div>
@@ -122,7 +122,7 @@ export default function Home() {
   const [active, setActive] = useState<Project | null>(null);
   useReveal();
   return (
-    <div className="pf-page" style={{ "--bg": INK, "--fg": BONE } as CSSProperties}>
+    <div className="pf-page" style={{ "--bg": PAPER, "--fg": INK } as CSSProperties}>
       <Topbar home />
       <main>
         <Hero />

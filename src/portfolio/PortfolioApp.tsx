@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import CaseStudy from "./CaseStudy";
-import { INK } from "./Chrome";
+import { INK, PAPER } from "./Chrome";
 import { findProject } from "./data";
 import Home from "./Home";
 import { useFonts, useNoIndex, useSmoothScroll } from "./hooks";
@@ -23,15 +23,17 @@ export default function PortfolioApp({ path }: { path: string }) {
 
   useEffect(() => {
     const prev = document.body.style.background;
-    document.body.style.background = INK;
+    document.body.style.background = PAPER;
+    document.documentElement.style.colorScheme = "light";
     return () => {
       document.body.style.background = prev;
+      document.documentElement.style.colorScheme = "";
     };
   }, []);
 
   if (slug && !project) {
     return (
-      <div className="pf-page" style={{ "--bg": INK, "--fg": "#F1EADB" } as React.CSSProperties}>
+      <div className="pf-page" style={{ "--bg": PAPER, "--fg": INK } as React.CSSProperties}>
         <main className="pf-missing">
           <p className="pf-eyebrow">404</p>
           <h1>That project isn't here.</h1>
