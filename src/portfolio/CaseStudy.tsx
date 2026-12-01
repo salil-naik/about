@@ -234,6 +234,28 @@ function BlockView({ b }: { b: Block }) {
           </ul>
         </section>
       );
+    case "marquee": {
+      const tiles = (copy: string) =>
+        b.items.map((it) => (
+          <span className="pf-cs-mq-tile" key={copy + it.pic.src} style={{ background: it.bg }}>
+            <img src={it.pic.src} alt={copy ? "" : it.pic.alt} width={it.pic.w} height={it.pic.h} loading="lazy" />
+          </span>
+        ));
+      return (
+        <figure className="pf-cs-fig pf-rv">
+          <div className="pf-cs-mq">
+            {/* two copies, so sliding by half the track loops without a seam */}
+            <div className="pf-cs-mq-track">
+              {tiles("")}
+              <span className="pf-cs-mq-copy" aria-hidden>
+                {tiles("b")}
+              </span>
+            </div>
+          </div>
+          <Caption text={b.caption} />
+        </figure>
+      );
+    }
     case "scroll":
       return (
         <figure className="pf-cs-fig pf-rv">

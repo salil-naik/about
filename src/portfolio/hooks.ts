@@ -31,12 +31,17 @@ export function useSmoothScroll() {
   useEffect(() => {
     if (reducedMotion()) return;
     const lenis = new Lenis({ lerp: 0.095, wheelMultiplier: 0.95, anchors: true });
+    // Lenis keeps its own scroll target, so a plain scrollTo on page change gets undone;
+    // jump it to the top whenever we move between portfolio pages.
+    const toTop = () => lenis.scrollTo(0, { immediate: true, force: true });
+    window.addEventListener("pf:navigate", toTop);
     let id = requestAnimationFrame(function tick(t) {
       lenis.raf(t);
       id = requestAnimationFrame(tick);
     });
     return () => {
       cancelAnimationFrame(id);
+      window.removeEventListener("pf:navigate", toTop);
       lenis.destroy();
     };
   }, []);

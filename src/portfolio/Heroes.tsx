@@ -45,7 +45,6 @@ function NowStamp() {
         </text>
       </svg>
       <span className="pf-stamp-core" aria-hidden>
-        <span className="pf-stamp-dot" style={{ background: p.bg }} />
         <b>↗</b>
       </span>
       {m ? (

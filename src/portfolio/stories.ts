@@ -28,6 +28,8 @@ export type Block =
   | { kind: "link"; label: string; title: string; href: string }
   /** Client logos, shown in one ink colour. `text` sets a name beside a mark-only logo. */
   | { kind: "logos"; label: string; items: { name: string; src: string; h: number; text?: string }[] }
+  /** An endless strip of tiles, each screen on its own colour. Pauses on hover. */
+  | { kind: "marquee"; items: { pic: Pic; bg: string }[]; caption?: string }
   /** A tall page inside a window; it scrolls past as you scroll the page. */
   | { kind: "scroll"; pic: Pic; caption?: string };
 
@@ -168,13 +170,16 @@ export const stories: Record<string, Story> = {
         ],
       },
       {
-        kind: "grid",
-        pics: [
-          { src: `${W}theme-light.jpg`, w: 840, h: 970, radius: "5.7% / 4.9%", alt: "The widget in a light theme with a blue accent" },
-          { src: `${W}theme-orchid.jpg`, w: 840, h: 970, radius: "3.8% / 3.3%", alt: "The widget in a dark theme with a violet accent and a serif typeface" },
-          { src: `${W}theme-mint.jpg`, w: 840, h: 970, alt: "The widget in a dark theme with a mint accent, square corners and a monospaced typeface" },
+        kind: "marquee",
+        items: [
+          { pic: { src: `${W}config-electric.png`, w: 600, h: 693, alt: "Light theme, blue accent, round corners" }, bg: "#F0D6C6" },
+          { pic: { src: `${W}config-orchid.png`, w: 600, h: 693, alt: "Dark theme, violet accent, serif type" }, bg: "#CBC3EC" },
+          { pic: { src: `${W}config-sun.png`, w: 600, h: 693, alt: "Light theme, yellow accent, square corners, monospaced type" }, bg: "#B8C6DB" },
+          { pic: { src: `${W}config-mint.png`, w: 600, h: 693, alt: "Dark theme, mint accent, square corners, monospaced type" }, bg: "#BCD6C6" },
+          { pic: { src: `${W}config-punch.png`, w: 600, h: 693, alt: "Light theme, pink accent, serif type" }, bg: "#2A2420" },
+          { pic: { src: `${W}config-default.png`, w: 600, h: 693, alt: "Dark theme, yellow accent, system type" }, bg: "#E8DCB0" },
         ],
-        caption: "Same widget, three configs: theme, accent, radius and typeface.",
+        caption: "One component, six configs: theme, accent, radius and typeface.",
       },
 
     ],

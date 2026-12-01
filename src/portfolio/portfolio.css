@@ -343,10 +343,6 @@ html.lenis body {
   letter-spacing: 0.06em;
   fill: currentColor;
 }
-.pf-stamp:hover .pf-stamp-ring,
-.pf-stamp:focus-visible .pf-stamp-ring {
-  animation-duration: 9s;
-}
 .pf-stamp-core {
   position: relative;
   display: grid;
@@ -362,14 +358,6 @@ html.lenis body {
   font-weight: 400;
   font-size: clamp(16px, 1.5vw, 22px);
   transition: transform 0.6s var(--ease);
-}
-.pf-stamp-dot {
-  position: absolute;
-  top: 12%;
-  right: 12%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
 }
 .pf-stamp:hover .pf-stamp-core {
   scale: 1.08;
@@ -964,6 +952,8 @@ div.pf-row {
 
 .pf-cs-body {
   display: grid;
+  /* minmax(0, …) so a wide child (the marquee's long strip) can't stretch the column */
+  grid-template-columns: minmax(0, 1fr);
   gap: clamp(56px, 11vh, 128px);
   padding: clamp(64px, 12vh, 144px) var(--gut) 0;
 }
@@ -1091,26 +1081,28 @@ div.pf-row {
   line-height: 1.1;
 }
 
-/* names set large, split by hairlines */
+/* names set large in one even row, split by hairlines */
 .pf-cs-names ul {
   list-style: none;
   margin: 18px 0 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 .pf-cs-names li {
-  padding: 18px clamp(20px, 3vw, 48px) 18px 0;
-  margin-right: clamp(20px, 3vw, 48px);
-  border-right: 1px solid var(--line);
+  padding: 22px clamp(12px, 1.6vw, 28px);
+  border-left: 1px solid var(--line);
   font-family: var(--display);
-  font-size: clamp(34px, 4.6vw, 76px);
-  line-height: 1;
+  font-size: clamp(22px, 2.9vw, 50px);
+  line-height: 1.05;
   letter-spacing: -0.02em;
 }
-.pf-cs-names li:last-child {
-  border-right: 0;
+.pf-cs-names li:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 
 /* client logos, all in ink */
@@ -1140,6 +1132,47 @@ div.pf-row {
   font: 650 clamp(22px, 2vw, 28px) / 1 var(--sans);
   letter-spacing: -0.03em;
   opacity: 0.82;
+}
+
+/* widget configs: an endless strip, edge to edge */
+.pf-cs-mq {
+  margin-inline: calc(-1 * var(--gut));
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.pf-cs-mq-track,
+.pf-cs-mq-copy {
+  display: flex;
+  gap: clamp(12px, 1.4vw, 20px);
+}
+.pf-cs-mq-track {
+  width: max-content;
+  animation: pf-mq 34s linear infinite;
+}
+.pf-cs-mq-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(260px, 26vw, 400px);
+  aspect-ratio: 5 / 6;
+  border-radius: 6px;
+}
+.pf-cs-mq-tile img {
+  display: block;
+  width: 74%;
+  height: auto;
+  filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.28));
+}
+@keyframes pf-mq {
+  to {
+    /* half the track, plus half a gap, is exactly one copy */
+    transform: translateX(calc(-50% - clamp(12px, 1.4vw, 20px) / 2));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-cs-mq {
+    overflow-x: auto;
+  }
 }
 
 /* a tall page inside a window, travelling as you scroll */
@@ -1350,13 +1383,34 @@ div.pf-row {
   .pf-cs-stage {
     margin: 0;
     border-radius: 0;
-    padding: 24px var(--gut);
+    padding: 20px 14px;
+  }
+  /* media runs edge to edge on phones, so screenshots get the full width */
+  .pf-cs-fig > .pf-cs-panel,
+  .pf-cs-grid,
+  .pf-cs-yt,
+  .pf-cs-scroll {
+    margin-inline: calc(-1 * var(--gut));
+    border-radius: 0;
   }
   .pf-cs-grid {
     grid-template-columns: 1fr;
+    gap: 8px;
   }
-  .pf-cs-panel {
-    padding: 20px;
+  .pf-cs-panel,
+  .pf-cs-grid .pf-cs-panel {
+    padding: 18px 14px;
+    border-radius: 0;
+  }
+  .pf-cs-body {
+    gap: 64px;
+    padding-top: 64px;
+  }
+  .pf-cs-h {
+    font-size: 32px;
+  }
+  .pf-cs-mq-tile {
+    width: 72vw;
   }
   .pf-cs-yt-title {
     display: none;
@@ -1371,10 +1425,22 @@ div.pf-row {
     width: 84%;
     top: 24px;
   }
-  .pf-cs-names li {
-    font-size: 30px;
-    padding: 12px 18px 12px 0;
-    margin-right: 18px;
+  .pf-cs-names ul {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr 1fr;
+  }
+  .pf-cs-names li,
+  .pf-cs-names li:first-child {
+    font-size: 26px;
+    padding: 16px 12px 16px 0;
+    border-left: 0;
+  }
+  .pf-cs-names li:nth-child(2n) {
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+  }
+  .pf-cs-names li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
   }
   .pf-cs-next {
     grid-template-columns: 1fr;
