@@ -45,7 +45,7 @@ export const featured: Project[] = [
     slug: "bungee",
     name: "Bungee Exchange",
     tag: "Trading app",
-    role: "Lead frontend engineer · Socket",
+    role: "Sole frontend engineer · Socket",
     summary:
       "Bungee's flagship trading app: trade with leverage, trade with our money, or swap into anything across chains. I lead its frontend end to end.",
     points: [
@@ -70,7 +70,7 @@ export const featured: Project[] = [
     slug: "widget",
     name: "Socket Widget",
     tag: "Open-source library",
-    role: "Library author · Socket",
+    role: "Sole author · Socket",
     summary:
       "An embeddable swap and bridge widget for moving tokens across blockchains, published as a React component for any app to drop in.",
     points: [
@@ -81,7 +81,7 @@ export const featured: Project[] = [
     stack: ["React", "TypeScript", "npm"],
     links: [
       { label: "Live demo", href: "https://widget.socket.tech/" },
-      { label: "@socket.tech/widget", href: "https://www.npmjs.com/package/@socket.tech/widget" },
+      { label: "@socket.tech/widget on npm", href: "https://www.npmjs.com/package/@socket.tech/widget" },
     ],
     tone: "#B7B0DD",
     media: [
@@ -97,8 +97,16 @@ export const featured: Project[] = [
     slug: "goa-government",
     name: "Government of Goa",
     tag: "Public sector",
-    role: "Project",
-    summary: "Work done for the Government of Goa.",
+    role: "Team lead & frontend",
+    period: "2020",
+    summary:
+      "Took Goa's degree and diploma admissions online. I led the team and built the frontend; the Chief Minister said it saved the government ₹70 lakh.",
+    links: [
+      {
+        label: "The write-up on Medium",
+        href: "https://medium.com/@salil.naik27/how-i-executed-goa-governments-ambitious-plan-to-take-the-degree-and-diploma-admissions-online-46e34bff43b8",
+      },
+    ],
     tone: "#AFC9C2",
     media: [
       { src: `${T}goa-government-admissions-profile-desktop.jpg`, w: 960, h: 760, alt: "Goa DTE admissions portal, profile page" },
@@ -107,7 +115,7 @@ export const featured: Project[] = [
     ],
     bg: "#5BBFAE",
     fg: "#06231F",
-    study: false,
+    study: true,
   },
   {
     slug: "tedxgec",
@@ -129,7 +137,7 @@ export const featured: Project[] = [
         h: 1460,
       },
     ],
-    tone: "#2E2420",
+    tone: "#211C18",
     media: [
       {
         src: `${T}tedxgec-mobile-excellence-certificate.jpg`, w: 960, h: 1274,
@@ -144,7 +152,7 @@ export const featured: Project[] = [
 
 export const all = featured;
 /** Projects that have their own case-study page, in browsing order. */
-export const studies = ["bungee", "widget", "tedxgec"].map((k) => all.find((p) => p.slug === k) as Project);
+export const studies = ["bungee", "widget", "goa-government", "tedxgec"].map((k) => all.find((p) => p.slug === k) as Project);
 export const findProject = (slug: string) => all.find((p) => p.slug === slug && p.study);
 
 export const links = {
