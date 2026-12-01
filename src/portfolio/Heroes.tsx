@@ -102,7 +102,7 @@ export function Hero() {
         <div>
           <dt>Based</dt>
           <dd>
-            Dubai, by way of Goa · <span className="pf-tnum">{time}</span>
+            Dubai, with Goa in my blood · <span className="pf-tnum">{time}</span>
           </dd>
         </div>
         <div className="pf-hero-scroll">
