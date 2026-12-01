@@ -330,17 +330,16 @@ html.lenis body {
   position: absolute;
   left: 0;
   top: 0;
-  width: clamp(190px, 19vw, 330px);
+  width: clamp(220px, 20vw, 350px);
   opacity: 0;
   will-change: transform, opacity;
 }
-.pf-tcard[data-portrait] {
-  width: clamp(120px, 11vw, 200px);
-}
+/* the same tile as the work preview: a soft tone with the screen inset, never cropped */
 .pf-tframe {
-  display: block;
-  aspect-ratio: 16 / 10;
-  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 4;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 30px 50px -30px rgb(52 36 12 / 0.55), 0 0 0 1px rgb(28 23 19 / 0.06);
 }
@@ -348,18 +347,13 @@ html.lenis body {
 .pf-tcard .pf-cv * {
   animation: none !important;
 }
-.pf-tcard[data-portrait] .pf-tframe {
-  aspect-ratio: 3 / 4;
-}
 .pf-tcard .pf-cv,
-.pf-tcard .pf-shot img {
+.pf-tcard .pf-shot {
   will-change: transform;
 }
-.pf-tframe .pf-shot {
-  width: 100%;
-  height: 100%;
-  border-radius: 0;
-  box-shadow: none;
+.pf-tframe > .pf-cv {
+  position: absolute;
+  inset: 0;
 }
 .pf-tcap {
   position: absolute;
@@ -478,8 +472,8 @@ div.pf-row {
   left: 0;
   top: 0;
   z-index: 40;
-  width: clamp(300px, 30vw, 470px);
-  aspect-ratio: 8 / 7;
+  width: clamp(260px, 25vw, 390px);
+  aspect-ratio: 5 / 4;
   pointer-events: none;
   overflow: hidden;
   border-radius: 4px;
@@ -535,16 +529,14 @@ div.pf-row {
 .pf-shot {
   position: relative;
   display: block;
-  width: 80%;
-  aspect-ratio: 16 / 10;
+  width: 84%;
   overflow: hidden;
   border-radius: 3px;
   box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.5);
 }
-.pf-shot[data-portrait] {
+.pf-shot[data-tall] {
   width: auto;
-  height: 82%;
-  aspect-ratio: 3 / 4;
+  height: 80%;
 }
 .pf-shot img,
 .pf-shot video {
@@ -977,7 +969,7 @@ div.pf-row {
   .pf-row .pf-rowcv {
     display: grid;
     grid-column: 2 / -1;
-    aspect-ratio: 8 / 7;
+    aspect-ratio: 5 / 4;
     border-radius: 4px;
   }
   .pf-row.is-small .pf-rowcv {
@@ -1076,4 +1068,196 @@ div.pf-row {
 .pf-meta-links a:hover {
   background-size: 0 1px;
   background-position: 100% 100%;
+}
+
+/* ---------- out in the world ---------- */
+
+.pf-proof {
+  padding: clamp(40px, 8vh, 96px) 0 clamp(72px, 14vh, 160px);
+}
+.pf-proof-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 40px clamp(32px, 6vw, 96px);
+  padding: clamp(24px, 4vh, 40px) var(--gut) 0;
+}
+.pf-proof-lede {
+  margin: 0;
+  max-width: 16em;
+  font-family: var(--display);
+  font-size: clamp(36px, 5.2vw, 84px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+.pf-proof-lede em {
+  color: var(--ember);
+}
+.pf-proof-logos > span {
+  display: block;
+  margin-bottom: 18px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.pf-proof-logos ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 36px;
+}
+.pf-proof-logos a {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  opacity: 0.62;
+  filter: grayscale(1);
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+.pf-proof-logos a:hover {
+  opacity: 1;
+  filter: none;
+}
+.pf-proof-logos img {
+  display: block;
+  width: auto;
+}
+.pf-proof-word {
+  font: 650 17px/1 var(--sans);
+  letter-spacing: -0.02em;
+}
+
+.pf-proof-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: clamp(48px, 9vh, 96px) var(--gut) 0;
+  border-top: 1px solid var(--line);
+}
+.pf-proof-stats > div {
+  padding: 24px 24px 0 0;
+}
+.pf-proof-stats > div + div {
+  padding-left: 24px;
+  border-left: 1px solid var(--line);
+}
+.pf-proof-stats dt {
+  font-family: var(--display);
+  font-size: clamp(48px, 6.4vw, 104px);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.pf-proof-stats dd {
+  margin: 14px 0 0;
+  max-width: 22ch;
+  font: 400 12px/1.45 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.pf-proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(20px, 2.4vw, 36px);
+  margin-top: clamp(56px, 10vh, 112px);
+  padding: 0 var(--gut);
+}
+.pf-proof-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pf-proof-media {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #17130f;
+}
+.pf-proof-media img {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  transition: transform 0.9s var(--ease);
+}
+.pf-proof-card:hover .pf-proof-media img {
+  transform: scale(1.04);
+}
+.pf-proof-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.pf-proof-title {
+  margin-top: 18px;
+  font-family: var(--display);
+  font-size: clamp(28px, 2.6vw, 42px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+.pf-proof-title em {
+  transition: color 0.4s ease;
+}
+.pf-proof-card:hover .pf-proof-title em {
+  color: var(--ember);
+}
+.pf-proof-line {
+  margin-top: 12px;
+  max-width: 36ch;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+.pf-proof-link {
+  margin-top: auto;
+  padding-top: 22px;
+  font: 500 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pf-proof-link b {
+  display: inline-block;
+  font-weight: 400;
+  transition: transform 0.5s var(--ease);
+}
+.pf-proof-card:hover .pf-proof-link b {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 900px) {
+  .pf-proof-intro {
+    grid-template-columns: 1fr;
+  }
+  .pf-proof-grid {
+    grid-template-columns: 1fr;
+    row-gap: 56px;
+  }
+}
+@media (max-width: 760px) {
+  .pf-proof-stats {
+    grid-template-columns: 1fr;
+  }
+  .pf-proof-stats > div,
+  .pf-proof-stats > div + div {
+    padding: 22px 0;
+    border-left: 0;
+  }
+  .pf-proof-stats > div + div {
+    border-top: 1px solid var(--line);
+  }
 }

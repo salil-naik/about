@@ -116,11 +116,15 @@ export function Cover({ p, invert, className = "" }: { p: Project; invert?: bool
   );
 }
 
-/** One framed screen. Tall shots get a 3:4 frame, everything else 16:10. */
+/**
+ * One screen, framed at its own ratio so nothing is cropped. Wide shots are sized by width,
+ * taller ones by height, so either kind sits inside its tile with an even margin.
+ */
 export function Shot({ m, eager, video }: { m: Media; eager?: boolean; video?: boolean }) {
   // `video` mounts the clip (paused, nothing fetched); whoever shows it starts and stops it.
+  const style = { aspectRatio: `${m.w} / ${m.h}`, borderRadius: m.radius } as CSSProperties;
   return (
-    <span className="pf-shot" data-portrait={m.portrait ? "" : undefined}>
+    <span className="pf-shot" data-tall={m.w / m.h < 1.4 ? "" : undefined} style={style}>
       <img src={m.src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
       {m.video && video ? (
         <video src={m.video} poster={m.src} muted loop playsInline preload="none" />

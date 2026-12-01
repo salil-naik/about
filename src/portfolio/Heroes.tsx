@@ -75,7 +75,7 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
 
     const cs: Card[] = els.map((el) => ({
       el,
-      img: el.querySelector<HTMLElement>(".pf-shot img, .pf-cv"),
+      img: el.querySelector<HTMLElement>(".pf-shot, .pf-cv"),
       cap: el.querySelector<HTMLElement>(".pf-tcap"),
       w: 0,
       h: 0,
@@ -167,7 +167,7 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
         const s = (0.55 + 0.45 * a) * (1 - 0.35 * out);
         c.el.style.transform = `translate3d(${(x - c.w / 2).toFixed(1)}px,${(y - c.h / 2).toFixed(1)}px,0) rotate(${(c.rot * (1 - a * 0.5)).toFixed(2)}deg) scale(${s.toFixed(3)})`;
         c.el.style.opacity = (clamp01(age / 160) * (1 - out)).toFixed(3);
-        if (c.img) c.img.style.transform = `scale(${(1.35 - 0.35 * a).toFixed(3)})`;
+        if (c.img) c.img.style.transform = `scale(${(1.18 - 0.18 * a).toFixed(3)})`;
         if (c.cap) c.cap.style.opacity = c === head && out === 0 ? String(a) : "0";
       }
     };
@@ -187,7 +187,6 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
         <div
           key={i}
           className="pf-tcard"
-          data-portrait={m?.portrait ? "" : undefined}
           ref={(el) => {
             cards.current[i] = el;
           }}

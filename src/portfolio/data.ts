@@ -4,8 +4,11 @@ export type Media = {
   alt: string;
   /** Plays in the work-list preview; `src` doubles as its poster and as the trail still. */
   video?: string;
-  /** Tall shots (phones, certificates) get a 3:4 frame instead of 16:10. */
-  portrait?: boolean;
+  /** Pixel size of `src`; the frame takes this exact ratio, so nothing is ever cropped. */
+  w: number;
+  h: number;
+  /** Corner radius for shots that are themselves a rounded card, e.g. "4.8% / 4.1%". */
+  radius?: string;
 };
 
 const T = "/portfolio/thumbs/";
@@ -53,11 +56,11 @@ export const featured: Project[] = [
     links: [{ label: "bungee.exchange/terminal", href: "https://www.bungee.exchange/terminal/" }],
     tone: "#C8C69A",
     media: [
-      { src: `${T}bungee-terminal-live-poster.jpg`, video: "/portfolio/bungee/trading-terminal-live.mp4", alt: "Bungee trading terminal, live" },
-      { src: `${T}bungee-stocks-discovery-dark.jpg`, alt: "Stocks discovery on Bungee" },
-      { src: `${T}bungee-funded-challenges-dark.jpg`, alt: "Bungee funded trading challenges" },
-      { src: `${T}bungee-terminal-nvda-dark.jpg`, alt: "Trading NVIDIA on the Bungee terminal" },
-      { src: `${T}bungee-swap-dark.jpg`, alt: "Bungee swap" },
+      { src: `${T}bungee-terminal-live-poster.jpg`, w: 960, h: 552, video: "/portfolio/bungee/trading-terminal-live.mp4", alt: "Bungee trading terminal, live" },
+      { src: `${T}bungee-stocks-discovery-dark.jpg`, w: 960, h: 550, alt: "Stocks discovery on Bungee" },
+      { src: `${T}bungee-funded-challenges-dark.jpg`, w: 960, h: 550, alt: "Bungee funded trading challenges" },
+      { src: `${T}bungee-terminal-nvda-dark.jpg`, w: 960, h: 552, alt: "Trading NVIDIA on the Bungee terminal" },
+      { src: `${T}bungee-swap-dark.jpg`, w: 960, h: 552, alt: "Bungee swap" },
     ],
     bg: "#D4E857",
     fg: "#18200A",
@@ -82,9 +85,9 @@ export const featured: Project[] = [
     ],
     tone: "#B7B0DD",
     media: [
-      { src: `${T}widget-studio-dark.jpg`, alt: "Socket Widget studio, dark theme" },
-      { src: `${T}widget-studio-light.jpg`, alt: "Socket Widget studio, light theme" },
-      { src: `${T}widget-mobile-light.jpg`, alt: "Socket Widget studio, mobile preview" },
+      { src: `${T}widget-site-studio-panel.jpg`, w: 960, h: 608, alt: "Socket Widget integration studio: live preview and theme controls" },
+      { src: `${T}widget-site-swap-card.jpg`, w: 838, h: 966, radius: "4.8% / 4.1%", alt: "The Socket Widget swap card" },
+      { src: `${T}widget-site-hero.jpg`, w: 960, h: 552, alt: "widget.socket.tech" },
     ],
     bg: "#8E80F2",
     fg: "#120E33",
@@ -98,9 +101,9 @@ export const featured: Project[] = [
     summary: "Work done for the Government of Goa.",
     tone: "#AFC9C2",
     media: [
-      { src: `${T}goa-government-admissions-profile-desktop.jpg`, alt: "Goa DTE admissions portal, profile page" },
-      { src: `${T}goa-government-admissions-form-desktop.jpg`, alt: "Goa DTE admissions portal, application form" },
-      { src: `${T}goa-government-admissions-mobile.jpg`, alt: "Goa DTE admissions portal on mobile", portrait: true },
+      { src: `${T}goa-government-admissions-profile-desktop.jpg`, w: 960, h: 760, alt: "Goa DTE admissions portal, profile page" },
+      { src: `${T}goa-government-admissions-form-desktop.jpg`, w: 960, h: 984, alt: "Goa DTE admissions portal, application form" },
+      { src: `${T}goa-government-admissions-mobile.jpg`, w: 494, h: 1088, alt: "Goa DTE admissions portal on mobile" },
     ],
     bg: "#5BBFAE",
     fg: "#06231F",
@@ -129,9 +132,8 @@ export const featured: Project[] = [
     tone: "#2E2420",
     media: [
       {
-        src: `${T}tedxgec-mobile-excellence-certificate.jpg`,
+        src: `${T}tedxgec-mobile-excellence-certificate.jpg`, w: 960, h: 1274,
         alt: "Awwwards Mobile Excellence certificate for TEDxGEC",
-        portrait: true,
       },
     ],
     bg: "#E4432B",
