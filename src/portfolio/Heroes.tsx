@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Cover } from "./covers";
-import { all } from "./data";
+import { Cover, Shot } from "./covers";
+import { all, type Media, type Project } from "./data";
 import { useDubaiTime } from "./Chrome";
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -12,7 +12,19 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
  * fast sweep leaves a short, tidy run of images instead of a smear. Without a mouse (touch, or
  * before the first move) a ghost cursor drifts through the hero and lays the trail itself.
  */
-const POOL = 10;
+/** Every still, dealt round-robin across projects so neighbouring cards never repeat a project. */
+const reel: { p: Project; m?: Media }[] = (() => {
+  const out: { p: Project; m?: Media }[] = [];
+  const depth = Math.max(...all.map((p) => p.media?.length ?? 1));
+  for (let k = 0; k < depth; k++) {
+    for (const p of all) {
+      if (!p.media?.length) {
+        if (k === 0) out.push({ p });
+      } else if (k < p.media.length) out.push({ p, m: p.media[k] });
+    }
+  }
+  return out;
+})();
 const ENTER = 650; // ms
 const HOLD = 450;
 const EXIT = 700;
@@ -26,6 +38,8 @@ type Card = {
   el: HTMLDivElement;
   img: HTMLElement | null;
   cap: HTMLElement | null;
+  w: number;
+  h: number;
   born: number;
   x0: number;
   y0: number;
@@ -61,8 +75,10 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
 
     const cs: Card[] = els.map((el) => ({
       el,
-      img: el.querySelector<HTMLElement>(".pf-cv"),
+      img: el.querySelector<HTMLElement>(".pf-shot img, .pf-cv"),
       cap: el.querySelector<HTMLElement>(".pf-tcap"),
+      w: 0,
+      h: 0,
       born: -1,
       x0: 0,
       y0: 0,
@@ -110,8 +126,6 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
         cx = b.width * (0.6 + 0.28 * Math.sin(t / 2100));
         cy = room * (0.58 + 0.2 * Math.sin(t / 1500 + 0.6));
       }
-      const w = els[0].offsetWidth;
-      const h = els[0].offsetHeight;
       const gap = Math.max(80, Math.min(150, b.width * 0.085));
 
       if (Number.isNaN(lastX)) {
@@ -123,6 +137,8 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
         const c = cs[n % cs.length];
         n += 1;
         c.born = now;
+        c.w = c.el.offsetWidth;
+        c.h = c.el.offsetHeight;
         c.x0 = lastX;
         c.y0 = lastY;
         c.x1 = cx;
@@ -149,7 +165,7 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
         const x = c.x0 + (c.x1 - c.x0) * a + c.vx * 40 * out;
         const y = c.y0 + (c.y1 - c.y0) * a + c.vy * 40 * out + 36 * out;
         const s = (0.55 + 0.45 * a) * (1 - 0.35 * out);
-        c.el.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px,0) rotate(${(c.rot * (1 - a * 0.5)).toFixed(2)}deg) scale(${s.toFixed(3)})`;
+        c.el.style.transform = `translate3d(${(x - c.w / 2).toFixed(1)}px,${(y - c.h / 2).toFixed(1)}px,0) rotate(${(c.rot * (1 - a * 0.5)).toFixed(2)}deg) scale(${s.toFixed(3)})`;
         c.el.style.opacity = (clamp01(age / 160) * (1 - out)).toFixed(3);
         if (c.img) c.img.style.transform = `scale(${(1.35 - 0.35 * a).toFixed(3)})`;
         if (c.cap) c.cap.style.opacity = c === head && out === 0 ? String(a) : "0";
@@ -167,16 +183,17 @@ function Trail({ heroRef }: { heroRef: RefObject<HTMLElement | null> }) {
 
   return (
     <div className="pf-trail" aria-hidden>
-      {Array.from({ length: POOL }, (_, i) => all[i % all.length]).map((p, i) => (
+      {reel.map(({ p, m }, i) => (
         <div
           key={i}
           className="pf-tcard"
+          data-portrait={m?.portrait ? "" : undefined}
           ref={(el) => {
             cards.current[i] = el;
           }}
         >
-          <span className="pf-tframe">
-            <Cover p={p} />
+          <span className="pf-tframe" style={{ background: p.tone }}>
+            {m ? <Shot m={m} eager /> : <Cover p={p} />}
           </span>
           <span className="pf-tcap">{p.name}</span>
         </div>

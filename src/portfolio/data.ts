@@ -1,3 +1,15 @@
+/** A still (optionally backed by a looping video) shown in the hero trail and the work preview. */
+export type Media = {
+  src: string;
+  alt: string;
+  /** Plays in the work-list preview; `src` doubles as its poster and as the trail still. */
+  video?: string;
+  /** Tall shots (phones, certificates) get a 3:4 frame instead of 16:10. */
+  portrait?: boolean;
+};
+
+const T = "/portfolio/thumbs/";
+
 export type Project = {
   slug: string;
   name: string;
@@ -14,6 +26,10 @@ export type Project = {
   gallery?: { src: string; alt: string; caption?: string; w: number; h: number }[];
   /** Optional real cover image. Falls back to the generative cover in covers.tsx. */
   cover?: string;
+  /** Screens and stills, first one leads. Without any, the generative cover is used. */
+  media?: Media[];
+  /** Soft backdrop the media sits on in previews. */
+  tone: string;
   /** Flood colours used when the project is hovered or opened. */
   bg: string;
   fg: string;
@@ -35,6 +51,14 @@ export const featured: Project[] = [
     ],
     stack: ["React", "TypeScript", "Web3"],
     links: [{ label: "bungee.exchange/terminal", href: "https://www.bungee.exchange/terminal/" }],
+    tone: "#C8C69A",
+    media: [
+      { src: `${T}bungee-terminal-live-poster.jpg`, video: "/portfolio/bungee/trading-terminal-live.mp4", alt: "Bungee trading terminal, live" },
+      { src: `${T}bungee-stocks-discovery-dark.jpg`, alt: "Stocks discovery on Bungee" },
+      { src: `${T}bungee-funded-challenges-dark.jpg`, alt: "Bungee funded trading challenges" },
+      { src: `${T}bungee-terminal-nvda-dark.jpg`, alt: "Trading NVIDIA on the Bungee terminal" },
+      { src: `${T}bungee-swap-dark.jpg`, alt: "Bungee swap" },
+    ],
     bg: "#D4E857",
     fg: "#18200A",
     study: true,
@@ -56,6 +80,12 @@ export const featured: Project[] = [
       { label: "Live demo", href: "https://widget.socket.tech/" },
       { label: "@socket.tech/widget", href: "https://www.npmjs.com/package/@socket.tech/widget" },
     ],
+    tone: "#B7B0DD",
+    media: [
+      { src: `${T}widget-studio-dark.jpg`, alt: "Socket Widget studio, dark theme" },
+      { src: `${T}widget-studio-light.jpg`, alt: "Socket Widget studio, light theme" },
+      { src: `${T}widget-mobile-light.jpg`, alt: "Socket Widget studio, mobile preview" },
+    ],
     bg: "#8E80F2",
     fg: "#120E33",
     study: true,
@@ -66,6 +96,12 @@ export const featured: Project[] = [
     tag: "Public sector",
     role: "Project",
     summary: "Work done for the Government of Goa.",
+    tone: "#AFC9C2",
+    media: [
+      { src: `${T}goa-government-admissions-profile-desktop.jpg`, alt: "Goa DTE admissions portal, profile page" },
+      { src: `${T}goa-government-admissions-form-desktop.jpg`, alt: "Goa DTE admissions portal, application form" },
+      { src: `${T}goa-government-admissions-mobile.jpg`, alt: "Goa DTE admissions portal on mobile", portrait: true },
+    ],
     bg: "#5BBFAE",
     fg: "#06231F",
     study: false,
@@ -88,6 +124,14 @@ export const featured: Project[] = [
         caption: "The 2019 Official Certificate.",
         w: 1100,
         h: 1460,
+      },
+    ],
+    tone: "#2E2420",
+    media: [
+      {
+        src: `${T}tedxgec-mobile-excellence-certificate.jpg`,
+        alt: "Awwwards Mobile Excellence certificate for TEDxGEC",
+        portrait: true,
       },
     ],
     bg: "#E4432B",

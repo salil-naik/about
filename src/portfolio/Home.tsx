@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Cover } from "./covers";
+import { Preview } from "./covers";
 import { all, featured, type Project } from "./data";
 import { INK, PAPER, SiteFooter, Topbar } from "./Chrome";
 import { useReveal } from "./hooks";
@@ -29,7 +29,7 @@ function Row({ p, index, small, active, setActive }: RowProps) {
       <span className="pf-arrow" aria-hidden>
         {href ? "↗" : ""}
       </span>
-      <Cover p={p} className="pf-rowcv" />
+      <Preview p={p} className="pf-rowcv" />
     </>
   );
   const shared = {
@@ -51,29 +51,50 @@ function Row({ p, index, small, active, setActive }: RowProps) {
   );
 }
 
+/** What the floating button says for a row: its own page, an outside link, or nothing. */
+const ctaFor = (p: Project | null) => (!p ? "" : p.study ? "View" : p.links?.length ? "Visit" : "");
+
 function Work({ active, setActive }: { active: Project | null; setActive: (p: Project | null) => void }) {
   const peek = useRef<HTMLDivElement>(null);
+  const cta = useRef<HTMLDivElement>(null);
   const section = useRef<HTMLElement>(null);
+  // The track keeps the last row's position while hidden, so the next hover slides from there.
+  const [shown, setShown] = useState(0);
+  const idx = active ? all.findIndex((p) => p.slug === active.slug) : -1;
+  useEffect(() => {
+    if (idx >= 0) setShown(idx);
+  }, [idx]);
 
-  // The cover preview eases toward the cursor while a project row is hovered.
+  // The preview card trails the cursor, centred on it; the button follows a little tighter.
   useEffect(() => {
     const el = peek.current;
+    const btn = cta.current;
     const sec = section.current;
-    if (!el || !sec || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    let tx = 0;
-    let ty = 0;
-    let x = 0;
-    let y = 0;
+    if (!el || !btn || !sec || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let tx = -1e3;
+    let ty = -1e3;
+    let x = tx;
+    let y = ty;
+    let bx = tx;
+    let by = ty;
+    let first = true;
     let id = 0;
     const move = (e: PointerEvent) => {
-      tx = e.clientX + 28;
-      ty = e.clientY - el.offsetHeight / 2;
-      if (tx + el.offsetWidth > window.innerWidth - 12) tx = e.clientX - el.offsetWidth - 28;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (first) {
+        x = bx = tx;
+        y = by = ty;
+        first = false;
+      }
     };
     const tick = () => {
-      x += (tx - x) * 0.14;
-      y += (ty - y) * 0.14;
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      x += (tx - x) * 0.11;
+      y += (ty - y) * 0.11;
+      bx += (tx - bx) * 0.24;
+      by += (ty - by) * 0.24;
+      el.style.transform = `translate3d(${(x - el.offsetWidth / 2).toFixed(1)}px, ${(y - el.offsetHeight / 2).toFixed(1)}px, 0)`;
+      btn.style.transform = `translate3d(${(bx - btn.offsetWidth / 2).toFixed(1)}px, ${(by - btn.offsetHeight / 2).toFixed(1)}px, 0)`;
       id = requestAnimationFrame(tick);
     };
     sec.addEventListener("pointermove", move);
@@ -83,6 +104,17 @@ function Work({ active, setActive }: { active: Project | null; setActive: (p: Pr
       cancelAnimationFrame(id);
     };
   }, []);
+
+  // Only the visible slot's video runs.
+  useEffect(() => {
+    peek.current?.querySelectorAll("video").forEach((v) => {
+      const slot = v.closest<HTMLElement>("[data-slot]");
+      if (active && Number(slot?.dataset.slot) === idx) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [active, idx]);
+
+  const label = ctaFor(active);
 
   return (
     <section className="pf-work" id="work" ref={section} onMouseLeave={() => setActive(null)}>
@@ -98,11 +130,16 @@ function Work({ active, setActive }: { active: Project | null; setActive: (p: Pr
       </div>
 
       <div className="pf-peek" ref={peek} data-show={active ? "" : undefined} aria-hidden>
-        {all.map((p) => (
-          <span key={p.slug} className="pf-peek-layer" data-on={active?.slug === p.slug ? "" : undefined}>
-            <Cover p={p} />
-          </span>
-        ))}
+        <div className="pf-peek-track" style={{ transform: `translateY(${-shown * 100}%)` }}>
+          {all.map((p, i) => (
+            <div key={p.slug} className="pf-peek-slot" data-slot={i}>
+              <Preview p={p} video />
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="pf-peek-cta" ref={cta} data-show={label ? "" : undefined} aria-hidden>
+        {label || "View"}
       </div>
     </section>
   );

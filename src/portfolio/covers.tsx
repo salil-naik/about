@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { Project } from "./data";
+import type { Media, Project } from "./data";
 
 // Generative covers. Each project gets a small animated mark until real
 // screenshots are dropped in (set `cover` on the project in data.ts).
@@ -112,6 +112,32 @@ export function Cover({ p, invert, className = "" }: { p: Project; invert?: bool
   return (
     <span className={`pf-cv ${className}`} style={{ background: bg, color: fg, "--cv-bg": bg } as CSSProperties}>
       {p.cover ? <img src={p.cover} alt="" loading="lazy" /> : Art ? <Art /> : null}
+    </span>
+  );
+}
+
+/** One framed screen. Tall shots get a 3:4 frame, everything else 16:10. */
+export function Shot({ m, eager, video }: { m: Media; eager?: boolean; video?: boolean }) {
+  // `video` mounts the clip (paused, nothing fetched); whoever shows it starts and stops it.
+  return (
+    <span className="pf-shot" data-portrait={m.portrait ? "" : undefined}>
+      <img src={m.src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" draggable={false} />
+      {m.video && video ? (
+        <video src={m.video} poster={m.src} muted loop playsInline preload="none" />
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * A project's lead screen inset on its soft tone, the way it appears in the work preview.
+ * `video` mounts the lead clip, if there is one; omit it for a still.
+ */
+export function Preview({ p, className = "", video }: { p: Project; className?: string; video?: boolean }) {
+  const m = p.media?.[0];
+  return (
+    <span className={`pf-pv ${className}`} style={{ background: p.tone }}>
+      {m ? <Shot m={m} video={video} /> : <Cover p={p} />}
     </span>
   );
 }
