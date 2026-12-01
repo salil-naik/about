@@ -62,65 +62,10 @@ function Routes() {
           </circle>
         </g>
       ))}
-      <g fontFamily="JetBrains Mono, monospace" fontSize="12" fill="currentColor" textAnchor="middle">
+      <g fontFamily="Geist Mono, monospace" fontSize="12" fill="currentColor" textAnchor="middle">
         <text x="96" y="236">EVM</text>
         <text x="384" y="236">SOL · SUI · TRX</text>
       </g>
-    </svg>
-  );
-}
-
-function Orbit() {
-  const d = "M92 282 C 150 40, 360 8, 424 176";
-  return (
-    <svg viewBox="0 0 480 360" aria-hidden>
-      <g fill="none" stroke="currentColor" strokeWidth="2">
-        <circle cx="220" cy="190" r="112" />
-        <ellipse cx="220" cy="190" rx="112" ry="38" strokeOpacity=".5" />
-        <ellipse cx="220" cy="190" rx="112" ry="76" strokeOpacity=".5" />
-        <ellipse cx="220" cy="190" rx="38" ry="112" strokeOpacity=".5" />
-        <ellipse cx="220" cy="190" rx="76" ry="112" strokeOpacity=".5" />
-        <path d={d} strokeWidth="2.5" strokeDasharray="2 8" strokeLinecap="round" />
-      </g>
-      <circle r="6.5" fill="currentColor">
-        <animateMotion dur="5.5s" repeatCount="indefinite" path={d} />
-      </circle>
-      <circle cx="428" cy="70" r="14" fill="currentColor" />
-    </svg>
-  );
-}
-
-function Skyline() {
-  const r = rng(5);
-  const buildings: { x: number; w: number; h: number }[] = [];
-  for (let x = 36; x < 430; ) {
-    const w = 34 + Math.floor(r() * 30);
-    buildings.push({ x, w, h: 80 + Math.floor(r() * 150) });
-    x += w + 8;
-  }
-  return (
-    <svg viewBox="0 0 480 360" aria-hidden>
-      {buildings.map((b) => {
-        const cols = Math.floor((b.w - 10) / 11);
-        const rows = Math.floor((b.h - 16) / 18);
-        return (
-          <g key={b.x}>
-            <rect x={b.x} y={304 - b.h} width={b.w} height={b.h} fill="currentColor" />
-            {Array.from({ length: rows * cols }, (_, k) => (
-              <rect
-                key={k}
-                x={b.x + 7 + (k % cols) * 11}
-                y={304 - b.h + 10 + Math.floor(k / cols) * 18}
-                width="5"
-                height="8"
-                fill="var(--cv-bg)"
-                opacity={r() > 0.55 ? 0.95 : 0.22}
-              />
-            ))}
-          </g>
-        );
-      })}
-      <rect x="20" y="304" width="440" height="3" fill="currentColor" />
     </svg>
   );
 }
@@ -135,16 +80,6 @@ function Cross() {
         <rect x="-15" y="-96" width="30" height="192" rx="7" transform="rotate(45)" fill="currentColor" />
         <rect x="-15" y="-96" width="30" height="192" rx="7" transform="rotate(-45)" fill="currentColor" />
       </g>
-    </svg>
-  );
-}
-
-function Blobs() {
-  return (
-    <svg viewBox="0 0 480 360" aria-hidden>
-      <circle className="pf-float" cx="190" cy="176" r="112" fill="currentColor" opacity=".92" />
-      <circle className="pf-float" style={{ animationDelay: "-2s" }} cx="296" cy="214" r="88" fill="currentColor" opacity=".45" />
-      <circle className="pf-float" style={{ animationDelay: "-4s" }} cx="256" cy="116" r="58" fill="currentColor" opacity=".25" />
     </svg>
   );
 }
@@ -166,10 +101,7 @@ function Coast() {
 const art: Record<string, () => React.ReactElement> = {
   bungee: Candles,
   widget: Routes,
-  starship: Orbit,
-  "raj-housing": Skyline,
   tedxgec: Cross,
-  abstruct: Blobs,
   "goa-government": Coast,
 };
 

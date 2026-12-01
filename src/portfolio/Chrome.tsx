@@ -91,14 +91,14 @@ export function SiteFooter() {
         onPointerMove={lean}
         onPointerLeave={settle}
       >
-        <span className="pf-cta-eyebrow">Have something to build?</span>
+        <span className="pf-cta-eyebrow">Got something worth building?</span>
         <span className="pf-cta-title">
           <span>Let's talk</span>
           <span className="pf-cta-disc" aria-hidden>
             <span>↗</span>
           </span>
         </span>
-        <span className="pf-cta-sub">Send me a DM on X</span>
+        <span className="pf-cta-sub">My DMs on X are open</span>
       </a>
 
       <ul className="pf-flinks">

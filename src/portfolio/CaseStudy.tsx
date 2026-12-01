@@ -1,8 +1,8 @@
-import { useRef, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { Cover } from "./covers";
 import { studies, type Project } from "./data";
 import { Letters, SiteFooter, Topbar } from "./Chrome";
-import { useKinetic, useReveal } from "./hooks";
+import { useReveal } from "./hooks";
 import { PfLink } from "./nav";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -17,8 +17,6 @@ function Meta({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export default function CaseStudy({ p }: { p: Project }) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
-  useKinetic(titleRef, 300);
   useReveal();
 
   const i = studies.findIndex((x) => x.slug === p.slug);
@@ -34,7 +32,7 @@ export default function CaseStudy({ p }: { p: Project }) {
           <p className="pf-eyebrow">
             Case study · {pad(i + 1)} / {pad(studies.length)}
           </p>
-          <h1 className="pf-cs-title" ref={titleRef} aria-label={p.name}>
+          <h1 className="pf-cs-title" aria-label={p.name}>
             {p.name.split(" ").map((word, k) => (
               <span className="pf-line pf-rvl" key={word + k}>
                 <Letters text={word} delay={k * 140} />

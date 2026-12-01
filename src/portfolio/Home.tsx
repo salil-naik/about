@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Cover } from "./covers";
-import { all, earlier, featured, type Project } from "./data";
+import { all, featured, type Project } from "./data";
 import { INK, PAPER, SiteFooter, Topbar } from "./Chrome";
 import { useReveal } from "./hooks";
 import { Hero } from "./Heroes";
@@ -97,20 +97,10 @@ function Work({ active, setActive }: { active: Project | null; setActive: (p: Pr
         ))}
       </div>
 
-      <div className="pf-sec-head pf-sec-head-2 pf-rv">
-        <h2>More work</h2>
-        <span>({pad(earlier.length)})</span>
-      </div>
-      <div className="pf-list" data-hot={active ? "" : undefined}>
-        {earlier.map((p) => (
-          <Row key={p.slug} p={p} small active={active} setActive={setActive} />
-        ))}
-      </div>
-
       <div className="pf-peek" ref={peek} data-show={active ? "" : undefined} aria-hidden>
         {all.map((p) => (
           <span key={p.slug} className="pf-peek-layer" data-on={active?.slug === p.slug ? "" : undefined}>
-            <Cover p={p} invert />
+            <Cover p={p} />
           </span>
         ))}
       </div>

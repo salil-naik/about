@@ -35,8 +35,8 @@ export const featured: Project[] = [
     ],
     stack: ["React", "TypeScript", "Web3"],
     links: [{ label: "bungee.exchange/terminal", href: "https://www.bungee.exchange/terminal/" }],
-    bg: "#D8FF5C",
-    fg: "#10140A",
+    bg: "#D4E857",
+    fg: "#18200A",
     study: true,
   },
   {
@@ -56,8 +56,8 @@ export const featured: Project[] = [
       { label: "Live demo", href: "https://widget.socket.tech/" },
       { label: "@socket.tech/widget", href: "https://www.npmjs.com/package/@socket.tech/widget" },
     ],
-    bg: "#8B7BFF",
-    fg: "#0D0A26",
+    bg: "#8E80F2",
+    fg: "#120E33",
     study: true,
   },
   {
@@ -66,8 +66,8 @@ export const featured: Project[] = [
     tag: "Public sector",
     role: "Project",
     summary: "Work done for the Government of Goa.",
-    bg: "#47C2B2",
-    fg: "#04201C",
+    bg: "#5BBFAE",
+    fg: "#06231F",
     study: false,
   },
   {
@@ -90,60 +90,15 @@ export const featured: Project[] = [
         h: 1460,
       },
     ],
-    bg: "#E8321F",
-    fg: "#FFF3EC",
+    bg: "#E4432B",
+    fg: "#FFF4EA",
     study: true,
   },
 ];
 
-export const earlier: Project[] = [
-  {
-    slug: "starship",
-    name: "Starship Flight Atlas",
-    tag: "Personal project",
-    role: "Design & engineering",
-    summary:
-      "An interactive 3D replay of the first 15 integrated Starship flights, on a globe with Earth, the Sun and the Moon at physical scale.",
-    points: [
-      "Flights 13–15 replay archived telemetry fixes; earlier flights use webcast observations with clearly labelled estimates.",
-      "Cinematic auto-pacing from launch to orbit to catch, with manual speed override and follow cameras.",
-      "Real Sun and Moon positions from Astronomy Engine, and Starbase scenery from OpenStreetMap data.",
-    ],
-    stack: ["React", "Three.js", "react-three-fiber", "Astronomy Engine"],
-    links: [{ label: "Open the atlas", href: "/starship" }],
-    bg: "#FF6B3D",
-    fg: "#1B0A03",
-    study: true,
-  },
-  {
-    slug: "raj-housing",
-    name: "Raj Housing",
-    tag: "Website · Goa",
-    role: "Website",
-    summary:
-      "Marketing site for a Goa real estate developer: ongoing projects, flats and commercial spaces, and lead capture.",
-    links: [{ label: "rajhousinggoa.com", href: "https://rajhousinggoa.com/" }],
-    bg: "#F2C14E",
-    fg: "#1B1305",
-    study: false,
-  },
-  {
-    slug: "abstruct",
-    name: "Abstruct",
-    tag: "Landing page",
-    role: "Website",
-    period: "2021",
-    summary: "Landing page for a wallpaper app from OnePlus wallpaper artist Hampus Olsson.",
-    links: [{ label: "abstruct.co", href: "https://abstruct.co/" }],
-    bg: "#FF9DBB",
-    fg: "#2B0A16",
-    study: false,
-  },
-];
-
-export const all = [...featured, ...earlier];
+export const all = featured;
 /** Projects that have their own case-study page, in browsing order. */
-export const studies = ["bungee", "widget", "tedxgec", "starship"].map((k) => all.find((p) => p.slug === k) as Project);
+export const studies = ["bungee", "widget", "tedxgec"].map((k) => all.find((p) => p.slug === k) as Project);
 export const findProject = (slug: string) => all.find((p) => p.slug === slug && p.study);
 
 export const links = {
