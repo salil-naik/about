@@ -286,6 +286,98 @@ section{position:relative}
 #end .torn{position:absolute;left:0;top:-58px;width:100%;height:60px;display:block}
 #end .torn path,#end .torn circle{fill:var(--yellow)}
 #end h2{font-size:clamp(76px,11vw,200px);color:var(--roast)}
+#end .kit-link{position:absolute;right:var(--gutter);bottom:30px;display:flex;align-items:baseline;gap:10px;background:none;border:0;cursor:pointer;color:var(--roast);font:500 11px/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:8px 0;opacity:.72;transition:opacity .3s}
+#end .kit-link b{font-family:var(--hand);font-weight:700;font-size:23px;letter-spacing:0;text-transform:none;color:var(--red);transition:transform .3s;display:inline-block}
+#end .kit-link:hover{opacity:1}
+#end .kit-link:hover b{transform:translateX(4px)}
+
+/* ---------- print pieces (modal) ---------- */
+.kit{position:fixed;inset:0;z-index:200}
+.kit[hidden]{display:none}
+.kit .scrim{position:absolute;inset:0;background:rgba(24,14,8,.74);backdrop-filter:blur(5px);opacity:0;transition:opacity .4s}
+.kit .k-panel{position:absolute;inset:4vh 4vw;background:var(--cream);border-radius:18px;overflow:auto;overscroll-behavior:contain;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);opacity:0;transform:translateY(28px) scale(.985);transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.1,1)}
+.kit.show .scrim{opacity:1}
+.kit.show .k-panel{opacity:1;transform:none}
+.kit .k-close{position:sticky;top:18px;float:right;margin:18px 18px 0 0;z-index:3;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--roast);background:var(--cream);color:var(--roast);font:400 22px/1 var(--sans);cursor:pointer;transition:background .3s,color .3s}
+.kit .k-close:hover{background:var(--roast);color:var(--cream)}
+.kit .k-intro{padding:64px clamp(28px,5vw,80px) 34px;max-width:900px}
+.kit .k-intro .h2{margin-bottom:14px}
+.kit .k-intro .h2 em{font-style:normal;color:var(--red)}
+.kit .k-intro p{max-width:600px;color:var(--roast-2)}
+.kit .k-item{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:clamp(28px,4vw,64px);align-items:center;padding:46px clamp(28px,5vw,80px);border-top:1px solid var(--line)}
+.kit .k-meta .num{font-family:var(--display);font-size:56px;line-height:1;color:var(--red)}
+.kit .k-meta h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:32px;line-height:1;margin:10px 0 8px}
+.kit .k-meta .spec{font-family:var(--hand);font-weight:700;font-size:22px;line-height:1.1;color:var(--muted);margin-bottom:14px}
+.kit .k-meta p{font-size:15px;color:var(--roast-2)}
+.kit .k-art{display:flex;flex-wrap:wrap;gap:clamp(24px,3vw,48px);align-items:center;justify-content:center;padding:26px 0}
+.kit .k-art figure{display:flex;flex-direction:column;align-items:center;gap:16px}
+.kit .k-art figcaption{font:500 10px/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.kit .k-foot{padding:30px clamp(28px,5vw,80px) 54px;border-top:1px solid var(--line);font-family:var(--hand);font-size:22px;color:var(--muted)}
+
+/* a print piece, drawn to scale: every size is in --mm */
+.pc{--mm:3.9px;position:relative;overflow:hidden;background:#FFFBF2;color:var(--roast);box-shadow:0 22px 36px -20px rgba(36,22,13,.55),0 2px 4px rgba(36,22,13,.08);transform:rotate(var(--r,0deg))}
+.pc .qr svg{display:block;width:100%;height:auto}
+.pc .qr .nq{display:grid;place-items:center;aspect-ratio:1;background:#fff;font:700 10px var(--sans)}
+.pc .eye{font:700 calc(var(--mm)*1.7)/1 var(--sans);letter-spacing:.24em;text-transform:uppercase}
+
+/* insert card, 90 x 55 */
+.ins{width:calc(var(--mm)*90);height:calc(var(--mm)*55)}
+.ins.f{display:grid;grid-template-columns:calc(var(--mm)*33) 1fr}
+.ins.f .ph{height:100%;width:100%;object-fit:cover;object-position:46% 50%;filter:sepia(.25) contrast(1.05)}
+.ins.f .bd{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 calc(var(--mm)*6);border-left:calc(var(--mm)*1.2) solid var(--yellow)}
+.ins.f .lg{width:calc(var(--mm)*36);margin-bottom:calc(var(--mm)*4)}
+.ins.f .ty{font-family:var(--hand);font-weight:700;font-size:calc(var(--mm)*7.4);line-height:.95;color:var(--red);transform:rotate(-3deg);transform-origin:left}
+.ins.f .sig{font-family:var(--serif);font-style:italic;font-size:calc(var(--mm)*2.5);color:var(--muted);margin-top:calc(var(--mm)*3)}
+.ins.f .dood{position:absolute;right:calc(var(--mm)*4);top:calc(var(--mm)*4);width:calc(var(--mm)*7);fill:none;stroke:var(--roast);stroke-width:3;stroke-linecap:round;opacity:.5;transform:rotate(18deg)}
+.ins.b{background:var(--roast);color:var(--cream);display:grid;grid-template-columns:1fr calc(var(--mm)*28);gap:calc(var(--mm)*5);align-items:center;padding:0 calc(var(--mm)*6)}
+.ins.b .eye{color:var(--yellow);margin-bottom:calc(var(--mm)*2.6)}
+.ins.b h4{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:calc(var(--mm)*6.4);line-height:.95}
+.ins.b h4 em{font-style:normal;color:var(--yellow)}
+.ins.b p{font-family:var(--serif);font-style:italic;font-size:calc(var(--mm)*2.6);line-height:1.3;color:rgba(245,236,218,.8);margin-top:calc(var(--mm)*3)}
+.ins.b .qs{text-align:center}
+.ins.b .qs .hw2{font-family:var(--hand);font-weight:700;font-size:calc(var(--mm)*3.6);line-height:1;color:var(--yellow);margin-top:calc(var(--mm)*1.8);transform:rotate(-3deg)}
+
+/* gift card, A5: 148 x 210 */
+.gift{--mm:2.5px;width:calc(var(--mm)*148);height:calc(var(--mm)*210)}
+.gift.f{display:flex;flex-direction:column;align-items:center;padding:calc(var(--mm)*14) calc(var(--mm)*14) 0}
+.gift.f::before{content:"";position:absolute;inset:calc(var(--mm)*5);border:1px solid rgba(36,22,13,.22);pointer-events:none}
+.gift.f .lg{width:calc(var(--mm)*64)}
+.gift.f .pol{position:relative;background:#fff;padding:calc(var(--mm)*3) calc(var(--mm)*3) calc(var(--mm)*12);margin-top:calc(var(--mm)*13);transform:rotate(-2.5deg);box-shadow:0 10px 18px -10px rgba(36,22,13,.5)}
+.gift.f .pol img{width:calc(var(--mm)*100);aspect-ratio:731/500;object-fit:cover;filter:sepia(.2) contrast(1.04)}
+.gift.f .pol .tp{position:absolute;top:calc(var(--mm)*-3.5);left:50%;width:calc(var(--mm)*26);height:calc(var(--mm)*7);margin-left:calc(var(--mm)*-13);background:rgba(242,185,30,.7);transform:rotate(-4deg)}
+.gift.f .pol span{position:absolute;left:calc(var(--mm)*4);bottom:calc(var(--mm)*3);font-family:var(--hand);font-weight:500;font-size:calc(var(--mm)*5.6);color:var(--roast-2)}
+.gift.f h4{font-family:var(--serif);font-style:italic;font-weight:300;font-size:calc(var(--mm)*11);line-height:1.02;text-align:center;margin-top:calc(var(--mm)*13)}
+.gift.f h4 em{color:var(--red);font-weight:400}
+.gift.f .eye{position:absolute;bottom:calc(var(--mm)*11);left:0;right:0;text-align:center;color:var(--muted)}
+.gift.b{display:flex;flex-direction:column}
+.gift .eye{font-size:calc(var(--mm)*2.8)}
+.gift.b .k-note{flex:1;display:flex;flex-direction:column;padding:calc(var(--mm)*16) calc(var(--mm)*16) calc(var(--mm)*6)}
+.gift.b .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:calc(var(--mm)*12)}
+.gift.b .hd b{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:calc(var(--mm)*9);line-height:.95}
+.gift.b .hd b em{font-style:normal;color:var(--red)}
+.gift.b .hd svg{width:calc(var(--mm)*14);fill:none;stroke:var(--roast);stroke-width:2.6;stroke-linecap:round;opacity:.45;transform:rotate(16deg)}
+.gift.b .row.end{margin-top:auto;margin-bottom:0}
+.gift.b .row{display:flex;align-items:baseline;gap:calc(var(--mm)*3);border-bottom:1px solid rgba(36,22,13,.3);padding-bottom:calc(var(--mm)*1.4);margin-bottom:calc(var(--mm)*7)}
+.gift.b .row .eye{color:var(--muted);flex:none;width:calc(var(--mm)*14)}
+.gift.b .ink{font-family:var(--hand);font-weight:500;font-size:calc(var(--mm)*8);line-height:1;color:#2B3E77}
+.gift.b .msg{min-height:calc(var(--mm)*44);font-family:var(--hand);font-weight:500;font-size:calc(var(--mm)*8);line-height:calc(var(--mm)*11);color:#2B3E77;background:repeating-linear-gradient(transparent 0 calc(var(--mm)*10.4),rgba(36,22,13,.3) calc(var(--mm)*10.4) calc(var(--mm)*11));padding-top:calc(var(--mm)*1);margin-bottom:calc(var(--mm)*8)}
+.gift.b .band{background:var(--roast);color:var(--cream);display:grid;grid-template-columns:1fr calc(var(--mm)*34);gap:calc(var(--mm)*8);align-items:center;padding:calc(var(--mm)*11) calc(var(--mm)*14)}
+.gift.b .band .eye{color:var(--yellow);margin-bottom:calc(var(--mm)*3)}
+.gift.b .band p{font-family:var(--serif);font-style:italic;font-size:calc(var(--mm)*5);line-height:1.3;color:rgba(245,236,218,.85)}
+.gift.b .band .hw2{font-family:var(--hand);font-weight:700;font-size:calc(var(--mm)*5.4);color:var(--yellow);text-align:center;margin-top:calc(var(--mm)*2);transform:rotate(-3deg)}
+
+/* box sticker, 60 mm round */
+.stk{--mm:3.9px;width:calc(var(--mm)*60);height:calc(var(--mm)*60);border-radius:50%;display:grid;place-items:center}
+.stk .ring{position:absolute;inset:0;width:100%;height:100%}
+.stk .ring text{font-family:var(--display);font-size:4.3px;letter-spacing:.16em}
+.stk .ctr{position:relative;display:flex;flex-direction:column;align-items:center}
+.stk .qr{width:calc(var(--mm)*24)}
+.stk .hw2{font-family:var(--hand);font-weight:700;font-size:calc(var(--mm)*4.6);line-height:1;margin-top:calc(var(--mm)*1.4);transform:rotate(-3deg)}
+.stk.dk{background:var(--roast);color:var(--yellow)}
+.stk.dk .ring text{fill:var(--cream)}
+.stk.lt{background:var(--yellow);color:var(--red)}
+.stk.lt .ring text{fill:var(--roast)}
+.stk::after{content:"";position:absolute;inset:calc(var(--mm)*2);border-radius:50%;border:1px dashed currentColor;opacity:.5;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){
   .rv{transition:none;opacity:1;transform:none}
@@ -588,13 +680,127 @@ section{position:relative}
     <circle cx="300" cy="6" r="4"/><circle cx="318" cy="2" r="2"/><circle cx="868" cy="4" r="3.5"/><circle cx="1210" cy="5" r="3"/><circle cx="640" cy="22" r="2.5"/>
   </svg>
   <h2 class="big sp" data-split>To be continued.</h2>
+  <button type="button" class="kit-link" id="kitOpen" aria-haspopup="dialog">The story, in print <b>take a look &rarr;</b></button>
 </section>
 
 </main>
 
+<!-- ============ PRINT PIECES (modal) ============ -->
+<div class="kit" id="kit" role="dialog" aria-modal="true" aria-labelledby="kitTitle" hidden>
+  <div class="scrim" data-close></div>
+  <div class="k-panel" data-lenis-prevent>
+    <button type="button" class="k-close" data-close aria-label="Close">&times;</button>
+    <div class="k-intro">
+      <p class="eyebrow">off the screen</p>
+      <h2 class="h2" id="kitTitle">The story, <em>in their hands.</em></h2>
+      <p>Three small printed pieces that carry this page into parcels and gift boxes, with no change to the packs themselves. Every QR code opens this story.</p>
+    </div>
+
+    <section class="k-item">
+      <div class="k-meta">
+        <div class="num">01</div>
+        <h3>Parcel insert card</h3>
+        <div class="spec">90 &times; 55 mm &middot; two sides</div>
+        <p>Slipped into every online order. A thank-you on the front, the 1928 story and a QR code on the back.</p>
+      </div>
+      <div class="k-art">
+        <figure>
+          <div class="pc ins f" style="--r:-2deg">
+            <img class="ph" src="/zantye/img/family-1920.jpg" alt="" width="1400" height="1080">
+            <div class="bd">
+              <img class="lg" src="/zantye/img/logo.png" alt="Zantye's" width="500" height="148">
+              <div class="ty">thank you for<br>choosing us!</div>
+              <div class="sig">from the Zantye family, Bicholim, Goa</div>
+              <svg class="dood" viewBox="0 0 60 64" aria-hidden="true"><use href="#d-cashew"/></svg>
+            </div>
+          </div>
+          <figcaption>Front</figcaption>
+        </figure>
+        <figure>
+          <div class="pc ins b" style="--r:1.5deg">
+            <div>
+              <div class="eye">Goa &rarr; U.S.A. &middot; 1928</div>
+              <h4>The first cashews to reach <em>America.</em></h4>
+              <p>Hand-peeled. Family-run. Made in Goa.</p>
+            </div>
+            <div class="qs"><div class="qr" data-ink="#24160D" data-bg="#FFFBF2" data-stamp></div><div class="hw2">scan for the story</div></div>
+          </div>
+          <figcaption>Back</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="k-item">
+      <div class="k-meta">
+        <div class="num">02</div>
+        <h3>Gift box card</h3>
+        <div class="spec">A5, 148 &times; 210 mm &middot; two sides</div>
+        <p>Tucked into Diwali and corporate gift boxes. The front tells the heritage, the back leaves room for a personal note.</p>
+      </div>
+      <div class="k-art">
+        <figure>
+          <div class="pc gift f" style="--r:-1.5deg">
+            <img class="lg" src="/zantye/img/logo.png" alt="Zantye's" width="500" height="148">
+            <div class="pol"><i class="tp"></i><img src="/zantye/img/team-1928.jpg" alt="" width="731" height="500"><span>the team, Goa, c. 1928</span></div>
+            <h4>A gift with <em>nearly a century</em> behind it.</h4>
+            <div class="eye">Hand-peeled in Goa since 1928</div>
+          </div>
+          <figcaption>Front</figcaption>
+        </figure>
+        <figure>
+          <div class="pc gift b" style="--r:1deg">
+            <div class="k-note">
+              <div class="hd"><b>A little<br>something<br><em>from Goa.</em></b><svg viewBox="0 0 60 64" aria-hidden="true"><use href="#d-cashew"/></svg></div>
+              <div class="row"><span class="eye">To</span><span class="ink">Priya &amp; family</span></div>
+              <div class="msg">Happy Diwali! Thought of you the moment we saw these. With all our love.</div>
+              <div class="row end"><span class="eye">From</span><span class="ink">Rohan</span></div>
+            </div>
+            <div class="band">
+              <div>
+                <div class="eye">Since 1928</div>
+                <p>In 1928, our family sent the first cashew kernels from Goa to America. The year is still printed on every pack.</p>
+              </div>
+              <div><div class="qr" data-ink="#24160D" data-bg="#FFFBF2" data-stamp></div><div class="hw2">scan for the story</div></div>
+            </div>
+          </div>
+          <figcaption>Back</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="k-item">
+      <div class="k-meta">
+        <div class="num">03</div>
+        <h3>Box sticker</h3>
+        <div class="spec">60 mm round &middot; two colours</div>
+        <p>Seals the shipping box or the gift box lid. The cheapest way to start: a roll of stickers, nothing else changes.</p>
+      </div>
+      <div class="k-art">
+        <figure>
+          <div class="pc stk dk" style="--r:-6deg">
+            <svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><defs><path id="stkA" d="M30 30m-25.4 0a25.4 25.4 0 1 1 50.8 0a25.4 25.4 0 1 1-50.8 0"/></defs><text><textPath href="#stkA" textLength="157" lengthAdjust="spacing">QUALITY GOAN CASHEWS ✦ SINCE 1928 ✦ HAND-PEELED IN GOA ✦ </textPath></text></svg>
+            <div class="ctr"><div class="qr" data-ink="#24160D" data-bg="#FFFBF2"></div><div class="hw2">open the story</div></div>
+          </div>
+          <figcaption>Roast</figcaption>
+        </figure>
+        <figure>
+          <div class="pc stk lt" style="--r:5deg">
+            <svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><defs><path id="stkB" d="M30 30m-25.4 0a25.4 25.4 0 1 1 50.8 0a25.4 25.4 0 1 1-50.8 0"/></defs><text><textPath href="#stkB" textLength="157" lengthAdjust="spacing">QUALITY GOAN CASHEWS ✦ SINCE 1928 ✦ HAND-PEELED IN GOA ✦ </textPath></text></svg>
+            <div class="ctr"><div class="qr" data-ink="#24160D" data-bg="#FFFBF2"></div><div class="hw2">open the story</div></div>
+          </div>
+          <figcaption>Yellow</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="k-foot">Samples drawn to scale. Final copy, photos and print files to be agreed with the family.</div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }</script>
 <script type="module">
 import * as THREE from 'three';
@@ -1345,6 +1551,47 @@ function start() {
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(start));
 setTimeout(start, 2500);
+
+/* ================================================================
+   PRINT PIECES MODAL: sample insert card, gift card, stickers
+   ================================================================ */
+{
+  const kit = $('kit'), STORY = location.origin + '/zantye';
+  let filled = false, back = null, n = 0;
+  const qrSVG = (ink, bg, stamp) => {
+    const q = qrcode(0, 'M'); q.addData(STORY); q.make();
+    const c = q.getModuleCount(), pad = stamp ? 4 : 2.5, S = c + pad * 2;
+    let d = '';
+    for (let y = 0; y < c; y++) for (let x = 0; x < c; x++) if (q.isDark(y, x)) d += `M${x + pad} ${y + pad}h1v1h-1z`;
+    let holes = '';
+    if (stamp) {   // perforated postage-stamp edge
+      const k = Math.round(S / 1.9), st = S / k;
+      for (let i = 0; i < k; i++) { const t = st * (i + .5); holes += `<circle cx="${t}" cy="0" r=".62"/><circle cx="${t}" cy="${S}" r=".62"/><circle cx="0" cy="${t}" r=".62"/><circle cx="${S}" cy="${t}" r=".62"/>`; }
+    }
+    const id = 'kq' + (n++);
+    return `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="QR code to the Zantye's story"><defs><mask id="${id}"><rect width="${S}" height="${S}" fill="#fff" rx="${stamp ? 0 : 1.6}"/><g fill="#000">${holes}</g></mask></defs><rect width="${S}" height="${S}" fill="${bg}" mask="url(#${id})"/><path d="${d}" fill="${ink}" shape-rendering="crispEdges"/></svg>`;
+  };
+  const fill = () => {
+    if (filled) return; filled = true;
+    kit.querySelectorAll('.qr').forEach(el => {
+      el.innerHTML = window.qrcode ? qrSVG(el.dataset.ink, el.dataset.bg, 'stamp' in el.dataset) : '<div class="nq">QR</div>';
+    });
+  };
+  const open = () => {
+    fill(); back = document.activeElement;
+    kit.hidden = false; lenis && lenis.stop(); document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(() => requestAnimationFrame(() => kit.classList.add('show')));
+    kit.querySelector('.k-close').focus({ preventScroll: true });
+  };
+  const close = () => {
+    if (kit.hidden) return;
+    kit.classList.remove('show'); lenis && lenis.start(); document.documentElement.style.overflow = '';
+    setTimeout(() => { kit.hidden = true; back && back.focus({ preventScroll: true }); }, 450);
+  };
+  $('kitOpen').addEventListener('click', open);
+  kit.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', close));
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+}
 </script>
 </body>
 </html>
