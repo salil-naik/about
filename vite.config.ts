@@ -35,6 +35,16 @@ export default defineConfig(({ mode }) => {
         });
       },
     },
+    {
+      name: "zantye-route",
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const [p, rest = ""] = (req.url ?? "").split(/(?=[?#])/, 2);
+          if (p === "/zantye" || p === "/zantye/") req.url = `/zantye/index.html${rest}`;
+          next();
+        });
+      },
+    },
   ],
   build: {
     rollupOptions: {

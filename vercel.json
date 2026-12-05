@@ -6,6 +6,8 @@
   "rewrites": [
     { "source": "/starship", "destination": "/starship/index.html" },
     { "source": "/starship/", "destination": "/starship/index.html" },
+    { "source": "/zantye", "destination": "/zantye/index.html" },
+    { "source": "/zantye/", "destination": "/zantye/index.html" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
