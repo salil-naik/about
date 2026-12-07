@@ -17,7 +17,6 @@ export type Cohort = {
   payHelp: string; // extra help line after the refund note ("" for none)
   howToPay: string; // FAQ answer to "How do I pay?"
   timeZone: string; // FAQ phrasing of when class times are shared
-  phonePlaceholder: string;
 };
 
 export const globalCohort: Cohort = {
@@ -27,7 +26,6 @@ export const globalCohort: Cohort = {
   payHelp: " New to crypto or can’t pay in it? Our team will help you pay.",
   howToPay: "This cohort accepts crypto only: $49 in USDC or USDT on the Base network. You pay the network (gas) fee, which on Base is usually a few cents. Payment details are shared before class 3. New to crypto, or unable to pay in crypto? Let us know and our team will help you make the payment.",
   timeZone: "Class times and time zone will be shared before enrollment opens.",
-  phonePlaceholder: "+1 555 123 4567",
 };
 
 export const indiaCohort: Cohort = {
@@ -37,7 +35,6 @@ export const indiaCohort: Cohort = {
   payHelp: "",
   howToPay: "Pay ₹999 by UPI from any UPI app (GPay, PhonePe, Paytm or your bank’s app). The UPI ID and QR code are shared before class 3. If UPI doesn’t work for you, let us know and we’ll sort out another way to pay.",
   timeZone: "Classes run in IST, and class times will be shared before enrollment opens.",
-  phonePlaceholder: "+91 98765 43210",
 };
 
 const DAY = 864e5;
@@ -248,7 +245,7 @@ export function LearnPage({ c }: { c: Cohort }) {
     <section className="learn-section learn-interest" id="interest">
       <div className="learn-wrap learn-interest-grid">
         <div><span className="learn-badge"><span className="learn-dot" /> Introductory cohort · {dates}</span><h2>Your idea deserves<br /><em>a first version.</em></h2><p>Fourteen days, five live classes, one product you ship. Join the waitlist for the schedule and enrollment details. Attend the first two classes free, then decide whether to continue.</p><div className="learn-interest-facts"><span>{dates}</span><span>First 2 classes free</span><span>{priceText} <s>{wasText}</s> to continue</span><span>No payment today</span></div></div>
-        <div className="learn-reveal" style={{ ["--d" as string]: ".1s" }}><InterestForm page={page} phonePlaceholder={c.phonePlaceholder} endpoint={c === indiaCohort ? "/api/course-interest" : "/api/interest"} /></div>
+        <div className="learn-reveal" style={{ ["--d" as string]: ".1s" }}><InterestForm key={page} page={page} endpoint={c === indiaCohort ? "/api/course-interest" : "/api/interest"} /></div>
       </div>
     </section>
     <footer className="learn-footer learn-wrap"><a className="learn-brand" href="/"><span>Learn <em>with</em> Salil</span></a><span>14 Days of Product Engineering · Introductory cohort {dates}</span><a href="#top">Back to top ↑</a></footer>
