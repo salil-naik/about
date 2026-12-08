@@ -384,6 +384,11 @@
 .learn-warm .learn-day.is-clickable:hover { background: #fff; box-shadow: 0 0 0 1px var(--line-strong) inset, 0 14px 28px -22px var(--shadow); }
 .learn-warm .learn-day.is-selected, .learn-warm .learn-day.is-selected:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--warm) inset, 0 16px 30px -22px rgba(var(--warm-rgb), .6); }
 .learn-warm .learn-day-mini, .learn-warm .learn-days-legend, .learn-warm .learn-hint-mobile { display: none; }
+.learn-warm.learn-calendar-compact .learn-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 1020px) and (min-width: 761px) {
+  .learn-warm.learn-calendar-compact .learn-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .learn-warm .learn-class-nav { align-items: center; gap: 12px; }
 .learn-warm .learn-class-dots { display: flex; align-items: center; gap: 6px; }
@@ -491,3 +496,24 @@
 .learn-warm .learn-impact > a strong { color: var(--warm); }
 .learn-warm .learn-award-copy > span:first-child { color: var(--warm); }
 .learn-warm .learn-proof-logo { align-self: flex-start; object-position: left center; }
+
+/* The Learn cohort shows the activity and takeaway on each dated card. */
+.learn-warm.learn-calendar-compact .learn-day { min-height: 168px; padding: 20px; }
+.learn-warm.learn-calendar-compact .learn-day-body { gap: 7px; }
+.learn-warm.learn-calendar-compact .learn-day-body b { font-size: 18px; line-height: 1.25; }
+.learn-warm.learn-calendar-compact .learn-day-detail { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.learn-warm.learn-calendar-compact .learn-day.is-demo .learn-day-detail { color: rgba(246, 242, 235, .75); }
+
+@media (max-width: 760px) {
+  .learn-warm.learn-calendar-compact .learn-days { grid-template-columns: 1fr; gap: 10px; }
+  .learn-warm.learn-calendar-compact .learn-day,
+  .learn-warm.learn-calendar-compact .learn-day.is-clickable:hover {
+    display: grid; grid-template-columns: 78px 1fr; align-items: center; justify-content: initial;
+    min-height: 116px; aspect-ratio: auto; padding: 16px;
+  }
+  .learn-warm.learn-calendar-compact .learn-day-date { display: block; }
+  .learn-warm.learn-calendar-compact .learn-day-body { display: flex; margin-top: 0; }
+  .learn-warm.learn-calendar-compact .learn-day-mini { display: none; }
+  .learn-warm.learn-calendar-compact .learn-day-body b { font-size: 16px; }
+  .learn-warm.learn-calendar-compact .learn-day-detail { font-size: 12.5px; }
+}
