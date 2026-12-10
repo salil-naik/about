@@ -131,6 +131,14 @@ html.lenis body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   pointer-events: none;
+  color: var(--fg);
+  transition: color 0.4s ease;
+}
+/* over a dark section the bar flips to light-on-dark, so its fade blends instead of smearing cream */
+.pf-bar[data-dark] {
+  --fg: #f3ecdf;
+  --bg: #1c1713;
+  --mute: color-mix(in srgb, #f3ecdf 50%, transparent);
 }
 .pf-bar::before {
   content: "";

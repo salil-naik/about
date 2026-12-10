@@ -11,7 +11,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export function Services() {
   return (
-    <section className="pf-services" id="services">
+    <section className="pf-services" id="services" data-bar-dark>
       <div className="pf-sec-head pf-rv">
         <h2>Services</h2>
         <span>({pad(services.length)})</span>

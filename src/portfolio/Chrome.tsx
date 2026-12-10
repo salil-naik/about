@@ -16,10 +16,40 @@ export function useDubaiTime() {
   return time;
 }
 
+/** True while the bar sits over a section marked `data-bar-dark`, so it can switch to light-on-dark. */
+function useOverDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    let id = 0;
+    const check = () => {
+      id = 0;
+      const y = 32; // roughly the middle of the bar
+      const over = Array.from(document.querySelectorAll("[data-bar-dark]")).some((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= y && r.bottom >= y;
+      });
+      setDark(over);
+    };
+    const onScroll = () => {
+      if (!id) id = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return dark;
+}
+
 export function Topbar({ home }: { home: boolean }) {
   const time = useDubaiTime();
+  const dark = useOverDark();
   return (
-    <header className="pf-bar">
+    <header className="pf-bar" data-dark={dark ? "" : undefined}>
       <PfLink href="/portfolio" className="pf-bar-name" aria-label="Salil Naik, portfolio home">
         Salil Naik
       </PfLink>
