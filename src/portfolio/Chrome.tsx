@@ -27,6 +27,7 @@ export function Topbar({ home }: { home: boolean }) {
         {home ? (
           <>
             <a href="#work">Work</a>
+            <a href="#services">Services</a>
             <a href="#contact">Contact</a>
           </>
         ) : (

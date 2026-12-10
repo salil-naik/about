@@ -45,7 +45,7 @@ export const featured: Project[] = [
     slug: "bungee",
     name: "Bungee Exchange",
     tag: "Trading app",
-    role: "Sole frontend engineer · Socket",
+    role: "Product engineer · Socket",
     summary:
       "Bungee's flagship trading app: trade with leverage, trade with our money, or swap into anything across chains. I lead its frontend end to end.",
     points: [
@@ -70,7 +70,7 @@ export const featured: Project[] = [
     slug: "widget",
     name: "Socket Widget",
     tag: "Open-source library",
-    role: "Sole author · Socket",
+    role: "Author of the library · Socket",
     summary:
       "An embeddable swap and bridge widget for moving tokens across blockchains, published as a React component for any app to drop in.",
     points: [
@@ -97,7 +97,7 @@ export const featured: Project[] = [
     slug: "goa-government",
     name: "Government of Goa",
     tag: "Public sector",
-    role: "Team lead & frontend",
+    role: "Lead developer",
     period: "2020",
     summary:
       "Took Goa's degree and diploma admissions online. I led the team and built the frontend; the Chief Minister said it saved the government ₹70 lakh.",
@@ -121,7 +121,7 @@ export const featured: Project[] = [
     slug: "tedxgec",
     name: "TEDxGEC",
     tag: "Award-winning website",
-    role: "Website",
+    role: "Designer & developer",
     period: "2019",
     summary:
       "Website for TEDxGEC. It won Awwwards' Mobile Excellence award on 13 February 2019, awarded with Google for mobile friendliness, performance, best practices and usability.",

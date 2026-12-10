@@ -1878,3 +1878,94 @@ div.pf-row {
     font-size: 30px;
   }
 }
+
+/* ---------- services ---------- */
+
+/* a dark band across the cream page, with its own colours */
+.pf-services {
+  --fg: #f3ecdf;
+  --bg: #1c1713;
+  --mute: color-mix(in srgb, #f3ecdf 50%, transparent);
+  --line: color-mix(in srgb, #f3ecdf 14%, transparent);
+  --ember: #e8673a;
+  margin-top: clamp(40px, 8vh, 96px);
+  padding: clamp(28px, 5vh, 48px) 0 clamp(40px, 8vh, 88px);
+  background: var(--bg);
+  color: var(--fg);
+}
+.pf-services ::selection {
+  background: var(--fg);
+  color: var(--bg);
+}
+.pf-svc-lede {
+  margin: 0;
+  padding: clamp(28px, 6vh, 64px) var(--gut) clamp(36px, 7vh, 72px);
+  font-family: var(--display);
+  font-size: clamp(36px, 5.4vw, 88px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+.pf-svc-lede em {
+  color: var(--ember);
+}
+.pf-svc-list {
+  list-style: none;
+  margin: 0 var(--gut);
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.pf-svc-row {
+  display: grid;
+  grid-template-columns: 4.2rem minmax(0, 1fr) minmax(140px, 14rem);
+  align-items: center;
+  column-gap: 20px;
+  padding: clamp(18px, 2vw, 26px) 0;
+  border-top: 1px solid var(--line);
+}
+.pf-svc-idx {
+  font: 400 12px/1 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--mute);
+}
+.pf-svc-title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(28px, 3.2vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  transition: transform 0.7s var(--ease), color 0.4s ease;
+}
+@media (hover: hover) {
+  .pf-svc-row:hover .pf-svc-title {
+    transform: translateX(clamp(6px, 1vw, 16px));
+    font-style: italic;
+    color: var(--ember);
+  }
+}
+.pf-svc-points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font: 400 11px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+@media (max-width: 760px) {
+  .pf-svc-row {
+    grid-template-columns: 2.4rem minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .pf-svc-points {
+    grid-column: 2;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+}

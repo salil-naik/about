@@ -6,6 +6,7 @@ import { useReveal } from "./hooks";
 import { Hero } from "./Heroes";
 import { PfLink } from "./nav";
 import { Proof } from "./Proof";
+import { Services } from "./Services";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 type RowProps = {
@@ -155,6 +156,7 @@ export default function Home() {
       <main>
         <Hero />
         <Work active={active} setActive={setActive} />
+        <Services />
         <Proof />
       </main>
       <SiteFooter />
