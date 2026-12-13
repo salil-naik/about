@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown } from "lucide-react";
 import { Proposal } from "./Proposal";
+import { Ideas } from "./Ideas";
 import { Story, STORY_BEATS, STORY_STOPS, storyTop } from "./Story";
 import "./drinkthis.css";
 
@@ -51,6 +52,7 @@ export default function DrinkThis() {
       </header>
 
       <Story />
+      <Ideas />
 
       <div className="dt-prop-band">
         <Proposal />
@@ -62,7 +64,8 @@ export default function DrinkThis() {
 
 /** A slim chapter rail on the left: where you are, and a click to jump. */
 function Rail() {
-  const stops = [...STORY_STOPS, { label: "The proposal", t: -1 }];
+  // t -2: the ideas section, t -1: the proposal (both are found by selector, not by story position)
+  const stops = [...STORY_STOPS, { label: "More ideas", t: -2 }, { label: "The proposal", t: -1 }];
   const [at, setAt] = useState(0);
   const [fill, setFill] = useState(0);
   const [dark, setDark] = useState(false);
@@ -78,17 +81,19 @@ function Rail() {
       const span = r.height - window.innerHeight;
       const t = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) * STORY_BEATS : 0;
       const inProp = band.getBoundingClientRect().top < window.innerHeight * 0.5;
+      const ideas = document.querySelector<HTMLElement>(".dt-more");
+      const inIdeas = !inProp && !!ideas && ideas.getBoundingClientRect().top < window.innerHeight * 0.5;
       setDark(band.getBoundingClientRect().top < window.innerHeight * 0.5);
       let i = 0;
       STORY_STOPS.forEach((s, k) => {
         if (t >= s.t - 0.05) i = k;
       });
-      setAt(inProp ? stops.length - 1 : i);
+      setAt(inProp ? stops.length - 1 : inIdeas ? stops.length - 2 : i);
       // fill: story progress across the first stops, then the last segment into the proposal
       const seg = 1 / (stops.length - 1);
       const next = STORY_STOPS[i + 1]?.t ?? STORY_BEATS;
       const within = Math.max(0, Math.min(1, (t - STORY_STOPS[i].t) / (next - STORY_STOPS[i].t)));
-      setFill(inProp ? 1 : Math.min(1, seg * (i + within)));
+      setFill(inProp ? 1 : inIdeas ? seg * (stops.length - 2) : Math.min(1, seg * (i + within)));
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -105,7 +110,7 @@ function Rail() {
 
   const go = (t: number) => {
     if (t < 0) {
-      document.querySelector(".dt-prop-band")?.scrollIntoView({ behavior: "smooth" });
+      document.querySelector(t === -2 ? ".dt-more" : ".dt-prop-band")?.scrollIntoView({ behavior: "smooth" });
       return;
     }
     const story = document.querySelector<HTMLElement>(".dt-story");
