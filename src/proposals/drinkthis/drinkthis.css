@@ -1,0 +1,1337 @@
+/* DrinkThis proposal. Everything is scoped under .dt-page. */
+
+.dt-page {
+  --dt-green: #3df53d;
+  --dt-green-ink: #062306;
+  --dt-bg: #000;
+  --dt-s1: #0e0e0f;
+  --dt-s2: #161618;
+  --dt-line: rgba(255, 255, 255, 0.08);
+  --dt-text: #f4f5f2;
+  --dt-mute: #8b8d88;
+  --dt-sleep: #5aa8ff;
+  --dt-calm: #ffb42e;
+  --dt-energy: #2fd6c0;
+  --dt-focus: #ff5577;
+
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(61, 245, 61, 0.08), transparent 60%),
+    #070707;
+  color: var(--dt-text);
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- page ---------- */
+.dt-topbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 22px clamp(20px, 4vw, 56px);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--dt-mute);
+}
+.dt-topbar > span:first-child { color: var(--dt-text); font-weight: 600; }
+
+.dt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.85fr);
+  gap: clamp(32px, 5vw, 96px);
+  padding: 0 clamp(20px, 4vw, 56px) 120px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.dt-copy { padding-top: 6vh; }
+.dt-stage-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0;
+}
+.dt-stage-hint {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  color: var(--dt-mute);
+  background: none;
+  border: 1px solid var(--dt-line);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.dt-stage-hint:hover { color: var(--dt-text); border-color: rgba(255, 255, 255, 0.2); }
+
+.dt-kicker, .dt-num, .dt-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dt-green);
+}
+.dt-label { color: var(--dt-mute); margin: 28px 0 12px; }
+
+.dt-hero h1 {
+  margin: 18px 0 22px;
+  font-size: clamp(40px, 5.2vw, 72px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.dt-hero h1 em, .dt-section h2 em {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.01em;
+  color: var(--dt-green);
+}
+.dt-lede { max-width: 560px; font-size: 18px; line-height: 1.6; color: #b9bbb5; }
+
+.dt-section { padding-top: 18vh; }
+.dt-section h2 {
+  margin: 12px 0 0;
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.dt-before {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-top: 28px;
+}
+.dt-before img {
+  width: 150px;
+  border-radius: 20px;
+  border: 1px solid var(--dt-line);
+  opacity: 0.85;
+}
+.dt-before .dt-label { margin-top: 0; }
+.dt-notes { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.dt-notes li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #a9aba5;
+}
+.dt-notes li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5a5c58;
+}
+.dt-notes-good li { color: #d6d8d2; }
+.dt-notes-good li::before { background: var(--dt-green); box-shadow: 0 0 10px var(--dt-green); }
+.dt-notes b { color: var(--dt-text); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .dt-layout { grid-template-columns: 1fr; }
+  .dt-stage { order: -1; }
+  .dt-stage-sticky { position: relative; height: 82vh; }
+  .dt-section { padding-top: 72px; }
+  .dt-before { grid-template-columns: 110px 1fr; }
+  .dt-before img { width: 110px; }
+}
+
+/* ---------- phone ---------- */
+.dt-phone-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dt-phone-box { position: relative; }
+.dt-phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  border-radius: 68px;
+  padding: 12px;
+  background: linear-gradient(145deg, #3a3b3d, #1b1c1e 40%, #2c2d2f);
+  box-shadow:
+    inset 0 0 0 1.5px #55575a,
+    inset 0 0 0 4px #111,
+    0 40px 80px -20px rgba(0, 0, 0, 0.9),
+    0 0 120px -30px rgba(61, 245, 61, 0.25);
+}
+.dt-btn { position: absolute; width: 4px; background: #2a2b2d; border-radius: 2px; }
+.dt-btn-action { left: -3px; top: 150px; height: 34px; }
+.dt-btn-vol1 { left: -3px; top: 210px; height: 62px; }
+.dt-btn-vol2 { left: -3px; top: 286px; height: 62px; }
+.dt-btn-power { right: -3px; top: 240px; height: 96px; }
+.dt-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 56px;
+  background: var(--dt-bg);
+}
+.dt-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: #000;
+  z-index: 50;
+}
+.dt-home-indicator {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 136px;
+  height: 5px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.85);
+  z-index: 50;
+}
+
+/* ---------- app ---------- */
+.dt-app {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: "Inter", system-ui, sans-serif;
+  color: var(--dt-text);
+  background: var(--dt-bg);
+  font-size: 15px;
+}
+.dt-app button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; text-align: left; }
+.dt-scroll { flex: 1; overflow-y: auto; padding: 0 20px; scrollbar-width: none; }
+.dt-scroll::-webkit-scrollbar { display: none; }
+
+.dt-status {
+  height: 54px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 32px 0 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.dt-status-icons { display: flex; gap: 6px; align-items: center; }
+.dt-battery {
+  width: 25px;
+  height: 12px;
+  border: 1.2px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  padding: 1.5px;
+  display: inline-flex;
+}
+.dt-battery span { flex: 0 0 75%; background: #fff; border-radius: 2px; }
+
+.dt-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 0.86;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.dt-wordmark b { color: var(--dt-green); }
+
+.dt-muted { margin: 0; color: var(--dt-mute); font-size: 13px; }
+.dt-eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dt-green);
+}
+
+.dt-today-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 14px 0 18px;
+}
+.dt-h1 { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.dt-head-right { display: flex; gap: 8px; align-items: center; }
+.dt-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 17px;
+  background: rgba(61, 245, 61, 0.12);
+  color: var(--dt-green);
+  font-weight: 700;
+  font-size: 14px;
+}
+.dt-avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dt-s2);
+  border: 1px solid var(--dt-line);
+  font-weight: 600;
+  font-size: 14px;
+  object-fit: cover;
+}
+
+.dt-checkin-card {
+  width: 100%;
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 14px 14px 16px;
+  margin-bottom: 12px;
+  border-radius: 22px;
+  background: linear-gradient(100deg, rgba(61, 245, 61, 0.14), rgba(61, 245, 61, 0.04));
+  border: 1px solid rgba(61, 245, 61, 0.3) !important;
+  animation: dt-in 0.5s ease both;
+}
+.dt-checkin-icons {
+  display: grid;
+  grid-template-columns: repeat(2, 22px);
+  gap: 4px;
+}
+.dt-checkin-icons span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.dt-checkin-text { flex: 1; display: grid; gap: 2px; }
+.dt-checkin-text b { font-size: 15px; font-weight: 600; }
+.dt-checkin-text span { font-size: 12.5px; color: #9fd39f; }
+.dt-round-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--dt-green);
+  color: var(--dt-green-ink);
+}
+
+.dt-drink-top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+.dt-drink-name { margin: 6px 0 4px; font-size: 30px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em; }
+
+.dt-cup { width: 74px; height: 96px; margin: -4px 4px 0 0; }
+.dt-cup-glass {
+  position: relative;
+  width: 74px;
+  height: 96px;
+  border-radius: 10px 10px 22px 22px;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+.dt-cup-liquid {
+  position: absolute;
+  inset: 26% 0 0;
+  background: linear-gradient(180deg, #ffc24a, #ff8a1f);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+.dt-bubble {
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+  animation: dt-bubble 3s ease-in infinite;
+}
+
+.dt-chips { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 16px 0 14px; }
+.dt-chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.dt-chips i { width: 7px; height: 7px; border-radius: 50%; }
+
+.dt-reason svg { flex: none; margin-top: 2px; }
+.dt-reason p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #c6c8c2; }
+.dt-reason b { color: var(--dt-text); font-weight: 600; }
+
+.dt-cta {
+  position: relative;
+  width: 100%;
+  height: 54px;
+  margin-top: 16px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 27px;
+  background: var(--dt-green) !important;
+  color: var(--dt-green-ink) !important;
+  font-size: 16.5px !important;
+  font-weight: 700;
+  box-shadow: 0 10px 30px -8px rgba(61, 245, 61, 0.55);
+  transition: transform 0.15s ease;
+}
+.dt-cta:active { transform: scale(0.98); }
+.dt-machine {
+  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--dt-mute);
+}
+.dt-online { color: var(--dt-green); font-weight: 600; }
+
+.dt-card-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+.dt-card-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+
+.dt-week-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: #b6b8b2;
+}
+.dt-week-note svg { color: var(--dt-green); }
+
+.dt-insight { margin: -4px 0 10px; font-size: 18px; line-height: 1.3; font-weight: 600; letter-spacing: -0.02em; }
+.dt-spark { display: block; overflow: visible; }
+
+
+@keyframes dt-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes dt-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-60px); opacity: 0; }
+}
+@keyframes dt-pulse {
+  50% { box-shadow: inset 0 0 0 2px var(--dt-green), 0 0 0 5px rgba(61, 245, 61, 0.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-page *, .dt-page *::before { animation: none !important; transition: none !important; }
+}
+
+/* ---------- proposal (full width, below the phone) ---------- */
+.dt-prop {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 4vw, 56px) 80px;
+}
+.dt-prop-head { padding-bottom: 32px; border-bottom: 1px solid var(--dt-line); }
+.dt-prop-head h2 {
+  margin: 14px 0 18px;
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+.dt-prop-head h2 em {
+  font-family: "Instrument Serif", serif;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--dt-green);
+}
+.dt-lede b, .dt-body b { color: var(--dt-text); font-weight: 600; }
+.dt-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 32px; max-width: 880px; }
+.dt-summary > div {
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: var(--dt-s1);
+  border: 1px solid var(--dt-line);
+}
+.dt-summary span { font-size: 13px; color: var(--dt-mute); }
+.dt-summary b { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+
+.dt-prop-section { padding: 64px 0; border-bottom: 1px solid var(--dt-line); }
+.dt-h3 { margin: 12px 0 14px; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+.dt-body { margin: 0; max-width: 560px; font-size: 16px; line-height: 1.65; color: #b9bbb5; }
+.dt-area { display: grid; grid-template-columns: 1fr minmax(320px, 0.9fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+
+.dt-table {
+  padding: 8px 22px 18px;
+  border-radius: 22px;
+  background: var(--dt-s1);
+  border: 1px solid var(--dt-line);
+}
+.dt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--dt-line);
+  font-size: 14.5px;
+  color: #c4c6c0;
+}
+.dt-row > span:last-child { flex: none; font-variant-numeric: tabular-nums; color: var(--dt-mute); }
+.dt-row-total { font-weight: 600; color: var(--dt-text); border-bottom: 0; padding-top: 18px; }
+.dt-row-total > span:last-child { color: var(--dt-green); }
+.dt-row-cost { padding-top: 0; border-bottom: 0; }
+.dt-row-cost > span:last-child { color: var(--dt-text); font-weight: 600; }
+.dt-fine { margin: 14px 0 0; font-size: 13px; line-height: 1.55; color: var(--dt-mute); max-width: 760px; }
+
+.dt-ideas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dt-ideas > div {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--dt-s1);
+  border: 1px solid var(--dt-line);
+}
+.dt-ideas b { font-size: 15px; font-weight: 600; }
+.dt-ideas p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: #9fa19b; }
+
+.dt-callout {
+  margin-top: 36px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: linear-gradient(100deg, rgba(61, 245, 61, 0.1), rgba(61, 245, 61, 0.02));
+  border: 1px solid rgba(61, 245, 61, 0.25);
+  max-width: 880px;
+}
+.dt-callout .dt-label { margin: 0 0 8px; color: var(--dt-green); }
+.dt-callout p:last-child { margin: 0; font-size: 16px; line-height: 1.6; color: #c9cbc5; }
+.dt-callout b { color: var(--dt-text); }
+
+.dt-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.dt-option {
+  padding: 28px;
+  border-radius: 26px;
+  background: var(--dt-s1);
+  border: 1px solid var(--dt-line);
+}
+.dt-option.is-featured {
+  background: linear-gradient(160deg, #122012, #0b0b0b 60%);
+  border-color: rgba(61, 245, 61, 0.35);
+}
+.dt-option-name { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dt-green); }
+.dt-option h4 { margin: 8px 0 18px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.dt-option-cost { margin: 0; font-size: 38px; font-weight: 700; letter-spacing: -0.035em; }
+.dt-option-meta { margin: 4px 0 20px; color: var(--dt-mute); font-size: 14px; }
+.dt-option-parts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--dt-line);
+  font-size: 14px;
+  color: #c4c6c0;
+}
+.dt-option-parts > div > span:last-child { flex: none; color: var(--dt-mute); font-variant-numeric: tabular-nums; }
+
+.dt-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 80px); }
+.dt-prop-foot { padding-top: 40px; font-size: 13px; color: var(--dt-mute); }
+
+@media (max-width: 900px) {
+  .dt-summary, .dt-area, .dt-options, .dt-two { grid-template-columns: 1fr; }
+  .dt-ideas { grid-template-columns: 1fr; }
+}
+
+/* ---------- morning check-in sheet ---------- */
+.dt-sheet-layer { position: absolute; inset: 0; z-index: 40; }
+.dt-app .dt-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.dt-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  padding: 10px 20px 26px;
+  border-radius: 44px 44px 48px 48px;
+  background: #121313;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.6);
+  transform: translateY(110%);
+  transition: transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.dt-sheet-layer.is-open .dt-sheet-backdrop { opacity: 1; }
+.dt-sheet-layer.is-open .dt-sheet { transform: none; }
+.dt-grabber { display: block; width: 38px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: rgba(255, 255, 255, 0.2); }
+.dt-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 0 4px; }
+.dt-sheet-title { margin: 6px 0 0; font-size: 23px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.dt-app .dt-icon-btn {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b5b7b2;
+}
+
+.dt-rates { display: grid; gap: 8px; margin: 18px 0 16px; }
+.dt-rate { padding: 12px 14px 14px; border-radius: 20px; background: rgba(255, 255, 255, 0.04); }
+.dt-rate-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.dt-rate-q { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.dt-rate-word { font-size: 12.5px; color: #5f615c; transition: color 0.2s; }
+.dt-rate-word.is-set { color: var(--c); font-weight: 600; }
+.dt-rate-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.dt-app .dt-seg {
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.dt-app .dt-seg.is-on { background: color-mix(in srgb, var(--c) 45%, transparent); }
+.dt-app .dt-seg.is-pick { background: var(--c); animation: dt-pop 0.28s ease; }
+.dt-app .dt-seg:active { transform: scale(0.94); }
+
+.dt-sheet-cta { margin-top: 0 !important; }
+.dt-app .dt-cta:disabled {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #7c7e79 !important;
+  box-shadow: none;
+  cursor: default;
+}
+.dt-app .dt-sheet-skip {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dt-mute);
+}
+
+.dt-drink-card.is-tuned { animation: dt-tuned 0.9s ease both; }
+.dt-drink-card.is-tuned .dt-drink-name,
+.dt-drink-card.is-tuned .dt-chips li,
+.dt-drink-card.is-tuned .dt-reason { animation: dt-in 0.5s ease both; }
+.dt-drink-card.is-tuned .dt-chips li:nth-child(2) { animation-delay: 0.08s; }
+.dt-drink-card.is-tuned .dt-chips li:nth-child(3) { animation-delay: 0.16s; }
+.dt-drink-card.is-tuned .dt-reason { animation-delay: 0.22s; }
+.dt-cup-liquid { transition: background 0.6s ease; }
+
+@keyframes dt-pop { 50% { transform: scaleY(1.15); } }
+@keyframes dt-tuned {
+  0% { box-shadow: 0 0 0 0 rgba(61, 245, 61, 0.7); border-color: rgba(61, 245, 61, 0.8); }
+  100% { box-shadow: 0 0 0 14px rgba(61, 245, 61, 0); }
+}
+
+/* replay button beside the phone */
+.dt-phone-side {
+  position: absolute;
+  left: calc(100% + 18px);
+  top: 48px;
+}
+.dt-replay {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--dt-line);
+  background: var(--dt-s1);
+  color: var(--dt-mute);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, transform 0.4s ease;
+}
+.dt-replay:hover { color: var(--dt-green); border-color: rgba(61, 245, 61, 0.4); }
+.dt-replay:active { transform: rotate(-180deg); }
+.dt-replay::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #1c1d1e;
+  color: var(--dt-text);
+  font-size: 11.5px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.dt-replay:hover::after { opacity: 1; }
+@media (max-width: 900px) {
+  .dt-phone-side { left: auto; right: -52px; }
+}
+
+.dt-chips em { font-style: normal; font-weight: 400; color: var(--dt-mute); margin-left: 2px; }
+.dt-chips .dt-chip-base { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+
+/* ---------- segmented check-in rings ---------- */
+.dt-rings-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dt-line); }
+.dt-rings-label { margin: 0 0 12px; font-size: 12px; font-weight: 600; color: var(--dt-mute); }
+.dt-rings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.dt-ring { display: grid; justify-items: center; gap: 4px; }
+.dt-ring-art { position: relative; width: 64px; height: 64px; margin-bottom: 4px; }
+.dt-ring-art svg { display: block; }
+.dt-ring-seg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease, filter 0.35s ease;
+}
+.dt-ring-seg.is-on { stroke: var(--c); filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 55%, transparent)); }
+.dt-ring-val {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dt-ring-val.is-on { opacity: 1; transform: none; }
+.dt-ring-name { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; }
+.dt-ring-delta { font-size: 11px; font-weight: 600; color: var(--dt-mute); font-variant-numeric: tabular-nums; }
+.dt-ring-delta small { font-size: 10px; font-weight: 400; opacity: 0.8; }
+.dt-ring-delta.is-up { color: var(--dt-green); }
+.dt-ring-delta.is-down { color: #ff8a8a; }
+
+/* ---------- drink hero: glass + fruit, edit + order ---------- */
+.dt-hero-art { position: relative; width: 104px; height: 100px; margin: -6px -4px 0 0; flex: none; }
+.dt-hero-art .dt-cup { position: absolute; right: 4px; top: 0; margin: 0; }
+.dt-hero-art .dt-fruit {
+  position: absolute;
+  left: -4px;
+  bottom: -6px;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+  transform: rotate(-12deg);
+  animation: dt-fruit-in 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes dt-fruit-in {
+  from { opacity: 0; transform: translate(-10px, 10px) rotate(-40deg) scale(0.6); }
+}
+
+.dt-actions { position: relative; display: flex; gap: 8px; margin-top: 16px; }
+.dt-actions .dt-cta { flex: 1; margin-top: 0; }
+.dt-app .dt-edit {
+  height: 54px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 27px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  font-size: 15px;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.dt-app .dt-edit:hover { background: rgba(255, 255, 255, 0.11); }
+
+/* ---------- this week: day pills ---------- */
+.dt-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.dt-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 0 8px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.dt-day-letter { font-size: 11px; font-weight: 600; color: var(--dt-mute); }
+.dt-day-num { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.dt-day-slot { width: 32px; height: 32px; margin-top: 4px; display: grid; place-items: center; }
+.dt-day-slot .dt-fruit { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5)); }
+.dt-day.is-today { background: rgba(61, 245, 61, 0.1); box-shadow: inset 0 0 0 1px rgba(61, 245, 61, 0.35); }
+.dt-day.is-today .dt-day-num { color: var(--dt-green); }
+.dt-day-planned {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(61, 245, 61, 0.55);
+  animation: dt-spin 14s linear infinite;
+}
+.dt-day-planned .dt-fruit { opacity: 0.5; animation: dt-spin 14s linear infinite reverse; }
+.dt-day.is-future { opacity: 0.35; }
+@keyframes dt-spin { to { transform: rotate(360deg); } }
+
+/* ---------- floating dock ---------- */
+.dt-dock {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 26px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  z-index: 20;
+}
+.dt-dock-tabs {
+  flex: 1;
+  height: 64px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-radius: 32px;
+  background: rgba(38, 40, 40, 0.6);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.dt-tab {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  border-radius: 28px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #8f918c;
+}
+.dt-tab.is-active { color: var(--dt-text); background: rgba(255, 255, 255, 0.1); }
+.dt-tab.is-active svg { color: var(--dt-green); }
+.dt-app .dt-dock-order {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background: var(--dt-green);
+  color: var(--dt-green-ink);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 10px 28px rgba(61, 245, 61, 0.4);
+  transition: transform 0.15s ease;
+}
+.dt-app .dt-dock-order:active { transform: scale(0.94); }
+.dt-dock-d { font-size: 22px; font-weight: 900; line-height: 1; }
+.dt-dock-order-label { font-size: 10px; font-weight: 700; margin-top: 1px; }
+
+/* =========================================================
+   Atmosphere pass: today's fruit tints the whole screen.
+   ========================================================= */
+@property --acc { syntax: "<color>"; inherits: true; initial-value: #ffb02e; }
+@property --acc2 { syntax: "<color>"; inherits: true; initial-value: #ff7a1f; }
+
+.dt-app { background: #050505; transition: --acc 0.9s ease, --acc2 0.9s ease; }
+.dt-app > .dt-status, .dt-app > .dt-scroll { position: relative; z-index: 1; }
+
+.dt-atmos { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.dt-atmos-glow {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: -260px;
+  height: 640px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 60%, transparent), color-mix(in srgb, var(--acc2) 18%, transparent) 55%, transparent);
+}
+.dt-blob {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: dt-drift 16s ease-in-out infinite alternate;
+}
+.dt-blob-1 { top: 140px; left: -170px; background: var(--acc2); opacity: 0.32; }
+.dt-blob-2 { top: 470px; right: -190px; background: var(--acc); opacity: 0.16; animation-duration: 21s; animation-delay: -6s; }
+.dt-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@keyframes dt-drift { to { transform: translate(70px, 50px) scale(1.18); } }
+
+/* glass cards */
+.dt-card {
+  margin-top: 12px;
+  padding: 18px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* hero: no box, the drink sits on the atmosphere */
+.dt-drink-card { position: relative; padding: 6px 2px 18px; border-radius: 28px; }
+.dt-drink-top { align-items: center; }
+.dt-eyebrow { color: var(--acc); }
+.dt-drink-name { font-size: 36px; margin: 8px 0 6px; text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35); }
+.dt-drink-meta { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, 0.72); }
+.dt-hero-art { width: 150px; height: 148px; margin: -10px -6px 0 0; }
+.dt-hero-art .dt-cup { right: 6px; top: 6px; transform-origin: top right; }
+.dt-hero-art .dt-fruit { left: -6px; bottom: -4px; }
+.dt-chips { margin: 10px 0 16px; }
+.dt-chips li { background: rgba(255, 255, 255, 0.09); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.dt-chips em { color: rgba(255, 255, 255, 0.6); }
+.dt-reason { position: relative; display: flex; gap: 10px; padding: 0 2px; color: var(--acc); }
+.dt-reason p { color: rgba(255, 255, 255, 0.82); font-size: 14px; }
+
+/* the one primary button takes the fruit accent */
+.dt-app .dt-cta {
+  background: var(--acc) !important;
+  color: #150e02 !important;
+  box-shadow: 0 12px 32px -8px color-mix(in srgb, var(--acc) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.dt-app .dt-edit { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.dt-machine { color: rgba(255, 255, 255, 0.6); }
+
+@keyframes dt-tuned {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 70%, transparent); }
+  100% { box-shadow: 0 0 0 16px transparent; }
+}
+
+/* today in the week follows the accent; brand green stays for streak and good news */
+.dt-day { background: rgba(255, 255, 255, 0.06); }
+.dt-day.is-today { background: color-mix(in srgb, var(--acc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 55%, transparent); }
+.dt-day.is-today .dt-day-num { color: var(--acc); }
+.dt-day-planned { border-color: color-mix(in srgb, var(--acc) 70%, transparent); }
+
+/* dock: Order is glass on Today, so the drink button is the only solid one */
+.dt-app .dt-dock-order {
+  background: rgba(38, 40, 40, 0.6);
+  color: var(--dt-text);
+  backdrop-filter: blur(22px) saturate(1.6);
+  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+.dt-dock-d { color: var(--dt-green); text-shadow: 0 0 14px rgba(61, 245, 61, 0.5); }
+.dt-chips { gap: 5px; }
+.dt-chips li { padding: 0 9px; gap: 5px; font-size: 12px; }
+.dt-chips em { font-size: 11.5px; margin-left: 0; }
+
+/* hero back in a card: an accent-tinted glass panel, a step above the other cards */
+.dt-drink-card {
+  padding: 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 60%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 0 1px color-mix(in srgb, var(--acc) 22%, rgba(255, 255, 255, 0.08)),
+    0 24px 50px -24px rgba(0, 0, 0, 0.8);
+}
+.dt-drink-name { font-size: 32px; }
+.dt-hero-art { width: 128px; height: 124px; margin: -8px -6px 0 0; }
+
+/* =========================================================
+   Premium pass: quiet backdrop, one accent, a shorter hero.
+   ========================================================= */
+.dt-app { background: #0c0b0a; }
+/* the tint lives in the hero now; the screen only gets a faint warm wash */
+.dt-atmos-glow {
+  top: -320px;
+  height: 560px;
+  opacity: 0.22;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 50%, transparent), transparent);
+}
+.dt-grain { opacity: 0.05; }
+.dt-today-head .dt-muted { color: rgba(255, 255, 255, 0.45); font-size: 12.5px; }
+
+/* hero: one edge, no glow-on-glow */
+.dt-drink-card {
+  padding: 22px 20px 20px;
+  background:
+    radial-gradient(90% 70% at 85% 10%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 65%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 24px 50px -28px rgba(0, 0, 0, 0.9);
+}
+.dt-drink-meta { color: rgba(255, 255, 255, 0.55); font-variant-numeric: tabular-nums; }
+
+.dt-drink-links { position: relative; display: flex; gap: 6px; margin: 14px 0 0 -8px; }
+.dt-app .dt-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.72);
+  transition: background 0.15s, color 0.15s;
+}
+.dt-app .dt-link:hover { background: rgba(255, 255, 255, 0.06); color: var(--dt-text); }
+.dt-link svg:first-child { color: var(--acc); }
+.dt-link-chev { opacity: 0.5; transition: transform 0.25s ease; }
+.dt-link.is-open .dt-link-chev { transform: rotate(180deg); }
+
+/* "Why this drink?" folds open without a jump */
+.dt-why { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.3s ease; }
+.dt-why.is-open { grid-template-rows: 1fr; }
+.dt-why-inner { overflow: hidden; }
+.dt-why-text { margin: 8px 0 10px; font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
+.dt-why-text b { color: var(--dt-text); font-weight: 600; }
+.dt-why .dt-chips { margin: 0 0 2px; }
+.dt-chips li { background: rgba(255, 255, 255, 0.07); }
+
+.dt-drink-card > .dt-cta { margin-top: 16px; }
+.dt-machine.is-offline { color: #ffb4a8; }
+
+/* one accent: green leaves the Today screen except for good-news deltas */
+.dt-week-note { color: rgba(255, 255, 255, 0.6); }
+.dt-week-note svg { color: var(--acc); }
+.dt-tab.is-active svg { color: var(--dt-text); }
+.dt-dock-d { color: var(--acc); text-shadow: none; }
+.dt-card {
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* week strip: bottles instead of fruit */
+.dt-day { background: rgba(255, 255, 255, 0.04); padding: 9px 0 10px; }
+.dt-day-num { font-variant-numeric: tabular-nums; }
+.dt-day-slot { height: 38px; margin-top: 6px; }
+.dt-bottle { display: block; overflow: visible; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45)); }
+.dt-bottle-liquid { animation: dt-fill 0.8s cubic-bezier(0.3, 1, 0.4, 1) both; }
+.dt-day:nth-child(3) .dt-bottle-liquid { animation-delay: 0.06s; }
+.dt-day:nth-child(4) .dt-bottle-liquid { animation-delay: 0.12s; }
+.dt-day:nth-child(5) .dt-bottle-liquid { animation-delay: 0.18s; }
+.dt-bottle.is-planned { filter: none; animation: dt-breathe 2.6s ease-in-out infinite; }
+@keyframes dt-fill { from { transform: translateY(22px); } }
+@keyframes dt-breathe { 50% { opacity: 0.6; } }
+
+/* content fades out under the floating dock instead of showing through it */
+.dt-dock-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 150px;
+  z-index: 15;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(12, 11, 10, 0), rgba(12, 11, 10, 0.85) 55%, #0c0b0a);
+}
+
+
+/* =========================================================
+   Pass 3: back on brand. Pure black, the wordmark, the green D.
+   Drink colour is for the drink; brand green is for the brand.
+   ========================================================= */
+
+/* Native iOS type: SF Pro where it exists (it's what the shipped app will use),
+   Inter as the close fallback elsewhere. */
+.dt-app {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  background: #030303;
+  letter-spacing: -0.01em;
+}
+.dt-h1, .dt-drink-name, .dt-insight-num, .dt-sheet-title {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+}
+.dt-atmos-glow { opacity: 0.16; }
+
+.dt-today-head { display: flex; justify-content: space-between; align-items: flex-end; padding: 16px 0 18px; }
+.dt-today-head .dt-muted { font-size: 13px; color: rgba(255, 255, 255, 0.45); }
+.dt-h1 { margin: 2px 0 0; font-size: 30px; font-weight: 700; letter-spacing: -0.025em; }
+.dt-today-head .dt-avatar { width: 36px; height: 36px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); border: 0; }
+
+/* hero: neutral glass card, drink colour only in the art, eyebrow and corner light */
+.dt-drink-card {
+  background:
+    radial-gradient(80% 70% at 88% 18%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 62%),
+    #111112;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dt-drink-name { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; text-shadow: none; }
+/* glass on the right, the fruit tucked against its base, in front */
+.dt-hero-art { width: 126px; height: 124px; margin: -6px -6px -2px 0; }
+.dt-hero-art .dt-glass { position: absolute; right: 0; top: 0; overflow: visible; }
+.dt-hero-art .dt-fruit { left: 14px; bottom: 0; z-index: 2; transform: rotate(-14deg); filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.6)); }
+.dt-glass-liquid { animation: dt-pour 0.9s cubic-bezier(0.3, 1, 0.4, 1) both; }
+@keyframes dt-pour { from { transform: translateY(30px); } }
+.dt-glass-bubble { fill: #fff; opacity: 0; animation: dt-rise 3.4s ease-in infinite; }
+@keyframes dt-rise {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 0.65; }
+  85% { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-24px); }
+}
+/* the main action is white: calm, and it never fights the drink or the brand green */
+.dt-app .dt-cta {
+  background: #f5f4f0 !important;
+  color: #0a0a0a !important;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 8px 24px -12px rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+}
+
+/* cards: solid surfaces, one hairline */
+.dt-card {
+  background: #0f0f10;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dt-card-head h3 { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 600; }
+.dt-card-head .dt-muted { font-size: 12.5px; }
+
+/* this week: compact pills; a token per day. Filled with the drink's colour
+   and ticked = had it. Dashed = today, planned. Faint ring = missed. */
+.dt-week { gap: 6px; }
+.dt-day { gap: 1px; padding: 8px 0 9px; border-radius: 18px; background: rgba(255, 255, 255, 0.04); }
+.dt-day-letter { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, 0.4); }
+.dt-day-num { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+.dt-token { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; }
+.dt-token.is-done {
+  color: rgba(20, 12, 0, 0.82);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.35);
+  animation: dt-token-in 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+.dt-day:nth-child(3) .dt-token.is-done { animation-delay: 0.05s; }
+.dt-day:nth-child(4) .dt-token.is-done { animation-delay: 0.1s; }
+.dt-day:nth-child(5) .dt-token.is-done { animation-delay: 0.15s; }
+@keyframes dt-token-in { from { transform: scale(0.4); opacity: 0; } }
+.dt-token.is-planned { border: 1.5px dashed var(--acc); background: color-mix(in srgb, var(--acc) 12%, transparent); }
+.dt-token.is-missed { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.12); }
+.dt-token.is-blank { opacity: 0; }
+.dt-day.is-today { background: color-mix(in srgb, var(--acc) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 45%, transparent); }
+.dt-day.is-future { opacity: 0.4; }
+.dt-week-note { margin-top: 12px; color: rgba(255, 255, 255, 0.62); }
+.dt-week-note svg { color: var(--dt-green); }
+
+/* today's check-in rings get their own card */
+.dt-checkin .dt-rings-block { margin: 0; padding: 0; border: 0; }
+.dt-checkin .dt-rings-label { display: none; }
+
+/* dock: four tabs in a glass capsule, Order on its own as the brand's green D */
+.dt-dock { left: 14px; right: 14px; bottom: 24px; gap: 8px; }
+.dt-dock-tabs {
+  height: 62px;
+  padding: 5px;
+  border-radius: 31px;
+  background: rgba(22, 22, 24, 0.78);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 16px 36px -10px rgba(0, 0, 0, 0.8);
+}
+.dt-tab { gap: 3px; border-radius: 26px; font-size: 10px; font-weight: 600; color: rgba(255, 255, 255, 0.45); transition: color 0.2s, background 0.2s; }
+.dt-tab.is-active { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.dt-tab.is-active svg { color: #fff; }
+.dt-app .dt-dock-order {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #52ff52, #2ee02e);
+  color: #041a04;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 60, 0, 0.25),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 14px 30px -12px rgba(61, 245, 61, 0.5);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  transition: transform 0.15s ease;
+}
+.dt-app .dt-dock-order:active { transform: scale(0.94); }
+
+.dt-dock-fade { height: 130px; background: linear-gradient(to bottom, rgba(3, 3, 3, 0), rgba(3, 3, 3, 0.94) 45%, #030303); }
+
+/* check-in sheet: original colour fill (lighter up to the answer, full colour on the pick) */
+.dt-sheet { background: #101011; }
+
+/* =========================================================
+   Pass 5: polish. Lit edges, calmer type, tighter details.
+   ========================================================= */
+
+/* surfaces: a faint top-to-bottom fall-off and a lit top edge, like real glass */
+.dt-card,
+.dt-drink-card { position: relative; isolation: isolate; }
+.dt-card {
+  margin-top: 12px;
+  padding: 18px 18px 16px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #131314, #0d0d0e);
+  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.9);
+}
+.dt-card::before,
+.dt-drink-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 45%, rgba(255, 255, 255, 0.06));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.dt-drink-card::before {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 40%, color-mix(in srgb, var(--acc) 30%, transparent));
+}
+.dt-card-head { align-items: center; margin-bottom: 14px; }
+.dt-card-head h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+.dt-card-head .dt-muted { font-size: 12px; color: rgba(255, 255, 255, 0.4); }
+
+/* header */
+.dt-today-head { padding: 14px 2px 18px; }
+.dt-today-head .dt-muted { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.42); }
+.dt-h1 { font-size: 30px; letter-spacing: -0.03em; }
+.dt-today-head .dt-avatar { box-shadow: 0 0 0 2px #030303, 0 0 0 3px rgba(255, 255, 255, 0.16); }
+
+/* hero */
+.dt-drink-card {
+  padding: 22px 20px 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(75% 65% at 86% 22%, color-mix(in srgb, var(--acc) 18%, transparent), transparent 65%),
+    linear-gradient(180deg, #161617, #0e0e0f);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.95);
+}
+.dt-eyebrow { font-size: 10.5px; letter-spacing: 0.14em; }
+.dt-drink-name { margin: 9px 0 5px; font-size: 31px; letter-spacing: -0.035em; }
+.dt-drink-meta { font-size: 13px; color: rgba(255, 255, 255, 0.48); }
+
+.dt-drink-links { justify-content: space-between; margin: 18px -8px 0; }
+.dt-app .dt-link { height: 30px; font-size: 13px; color: rgba(255, 255, 255, 0.62); }
+.dt-link svg:first-child { color: var(--acc); opacity: 0.9; }
+
+.dt-why-text { color: rgba(255, 255, 255, 0.66); }
+.dt-why .dt-chips li { background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05); }
+
+/* CTA: soft white, centred label, arrow in a dark chip on the right */
+.dt-app .dt-cta {
+  position: relative;
+  height: 54px;
+  border-radius: 27px;
+  background: linear-gradient(180deg, #ffffff, #e9e7e1) !important;
+  color: #0b0b0b !important;
+  font-size: 16px !important;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.14), 0 10px 24px -14px rgba(255, 255, 255, 0.4);
+}
+.dt-drink-card > .dt-cta { margin-top: 14px; }
+.dt-cta-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #0b0b0b;
+  color: #fff;
+  transition: transform 0.2s ease;
+}
+.dt-app .dt-cta:hover .dt-cta-arrow { transform: translateY(-50%) translateX(2px); }
+
+/* this week */
+.dt-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dt-green);
+  background: rgba(61, 245, 61, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(61, 245, 61, 0.14);
+}
+.dt-day { background: rgba(255, 255, 255, 0.035); }
+.dt-day.is-today { background: color-mix(in srgb, var(--acc) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent); }
+.dt-day.is-today .dt-day-letter { color: color-mix(in srgb, var(--acc) 75%, transparent); }
+.dt-token.is-missed { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.1); }
+.dt-week-note { display: block; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); font-size: 12.5px; color: rgba(255, 255, 255, 0.5); }
+.dt-week-note b { color: #fff; font-weight: 600; }
+
+/* check-in rings */
+.dt-checkin .dt-card-head { margin-bottom: 16px; }
+.dt-ring-name { font-weight: 500; color: rgba(255, 255, 255, 0.85); }
+.dt-ring-delta { font-weight: 500; }
+
+/* dock: Order is a solid brand-green coin with the logo's D */
+.dt-dock-tabs { background: rgba(20, 20, 22, 0.8); }
+.dt-tab.is-active { background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.dt-app .dt-dock-order {
+  gap: 1px;
+  background: radial-gradient(120% 90% at 50% 0%, #5cff5c, #3df53d 45%, #24c724);
+  color: #051f05;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -3px 6px rgba(0, 70, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 12px 26px -12px rgba(61, 245, 61, 0.55);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.dt-dock-order svg { margin-top: 2px; }
+
+/* Pass 6: no ring pulse after a check-in; the eyebrow and name change quietly instead */
+.dt-drink-card.is-tuned { animation: none; }
+.dt-drink-card.is-tuned .dt-eyebrow { animation: dt-in 0.5s ease both; }
+.dt-drink-card.is-tuned .dt-drink-name { animation-delay: 0.08s; }
+
+/* week ticks: one colour, brand green, the same as the streak chip */
+.dt-token.is-done {
+  background: linear-gradient(180deg, #5cff5c, #2fdc2f);
+  color: #052005;
+}
+
+/* week strip is one colour: today stands out by contrast, its planned tick is green */
+.dt-day.is-today { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); }
+.dt-day.is-today .dt-day-num { color: #fff; }
+.dt-day.is-today .dt-day-letter { color: rgba(255, 255, 255, 0.7); }
+.dt-token.is-planned { border-color: rgba(61, 245, 61, 0.7); background: rgba(61, 245, 61, 0.08); }

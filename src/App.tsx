@@ -4,6 +4,7 @@ import BipsBurps from "./pages/BipsBurps";
 import LifePainterly from "./pages/LifePainterly";
 import Learn, { indiaCohort, LearnPage } from "./pages/Learn";
 import Thoughts from "./pages/Thoughts";
+import DrinkThis from "./proposals/drinkthis/DrinkThis";
 import PortfolioApp from "./portfolio/PortfolioApp";
 import { usePath } from "./portfolio/nav";
 
@@ -13,6 +14,11 @@ export default function App() {
   if (path === "/life" || path === "/life/painterly") {
     document.title = "Life";
     return <LifePainterly />;
+  }
+
+  if (path === "/drinkthis") {
+    document.title = "DrinkThis · Proposal by Salil Naik";
+    return <DrinkThis />;
   }
 
   if (path === "/learn") {
