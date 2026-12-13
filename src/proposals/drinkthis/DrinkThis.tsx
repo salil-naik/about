@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { RotateCcw } from "lucide-react";
-import { Phone } from "./Phone";
+import { ArrowDown } from "lucide-react";
 import { Proposal } from "./Proposal";
-import { Today } from "./screens/Today";
+import { Story, STORY_BEATS, STORY_STOPS, storyTop } from "./Story";
 import "./drinkthis.css";
 
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=Instrument+Serif:ital@0;1&display=swap";
 
 function useHiddenPage() {
   useEffect(() => {
@@ -26,78 +25,110 @@ function useHiddenPage() {
 
 export default function DrinkThis() {
   useHiddenPage();
-  const [run, setRun] = useState(0);
 
   return (
     <div className="dt-page">
       <header className="dt-topbar">
-        <span>Salil Naik</span>
-        <span className="dt-topbar-for">Proposal for Posipher · DrinkThis</span>
+        <a className="dt-by" href="/">
+          <img src="/drinkthis/avatar.jpg" alt="" />
+          <span>
+            <b>Salil Naik</b>
+            <small>Product design proposal</small>
+          </span>
+        </a>
+        <div className="dt-for">
+          <span className="dt-for-label">Prepared for</span>
+          <span className="dt-for-chip">
+            <span className="dt-for-d" aria-hidden>D</span>
+            DrinkThis <i>by Posipher</i>
+          </span>
+          <span className="dt-for-date">Dec 2026</span>
+        </div>
+        <button className="dt-jump" onClick={() => document.querySelector(".dt-prop-band")?.scrollIntoView({ behavior: "smooth" })}>
+          Skip to the proposal
+          <ArrowDown size={14} strokeWidth={2.4} />
+        </button>
       </header>
 
-      <div className="dt-layout">
-        <div className="dt-copy">
-          <section className="dt-hero">
-            <p className="dt-kicker">UX strategy · Redesign · React Native</p>
-            <h1>
-              From a dashboard you check <em>to a drink you look forward to.</em>
-            </h1>
-            <p className="dt-lede">
-              DrinkThis already knows how you slept, how calm you are and how focused you feel. The redesign makes
-              that knowledge visible, so every check-in visibly changes your drink, and every drink visibly changes
-              how you feel. That loop is what brings people back.
-            </p>
-          </section>
+      <Story />
 
-          <section className="dt-section">
-            <p className="dt-num">01 · Home</p>
-            <h2>Today, not a dashboard</h2>
-            <div className="dt-before">
-              <img src="/drinkthis/before-home.jpg" alt="Current DrinkThis home screen" />
-              <div>
-                <p className="dt-label">Today</p>
-                <ul className="dt-notes">
-                  <li>No clear next step. The main action is an unlabeled “D”.</li>
-                  <li>Missed days show as red crosses, which reads as a penalty.</li>
-                  <li>Days without a check-in are plotted as 0, so the chart looks like a crash.</li>
-                  <li>Nothing connects your scores to what's in your drink.</li>
-                </ul>
-              </div>
-            </div>
-            <p className="dt-label">Redesign</p>
-            <ul className="dt-notes dt-notes-good">
-              <li><b>One job per visit:</b> check in, then get today's drink. Everything else is secondary.</li>
-              <li><b>Check in once a day, and only once.</b> A bottom sheet greets you on the first open of the day: four quick taps, no separate screens, no Calibration tab. The drink is re-tuned the moment you finish.</li>
-              <li><b>The screen takes on the colour of today’s drink.</b> Mango mornings glow amber, raspberry ones pink. When your check-in changes the drink, the whole screen changes with it.</li>
-              <li><b>Today's drink, with a reason.</b> “Sleep was 2/5, so we left out the Energy booster” makes personalisation tangible, using only the flavours and boosters DrinkThis already pours.</li>
-              <li><b>A week you can see.</b> Each day you had a drink gets a green tick, so the streak reads at a glance. Missed days are simply empty, never a red cross.</li>
-              <li><b>One insight instead of four lines.</b> Gaps stay gaps, and the takeaway is written in words.</li>
-              <li><b>A floating dock with Order on its own.</b> Four places to go in one capsule, and ordering as the brand’s green D beside it, now labelled, because it’s an action, not a place. Machine status only appears when something is wrong.</li>
-            </ul>
-          </section>
-        </div>
-
-        <aside className="dt-stage">
-          <div className="dt-stage-sticky">
-            <Phone
-              side={
-                <button
-                  className="dt-replay"
-                  onClick={() => setRun((n) => n + 1)}
-                  aria-label="Replay the morning check-in"
-                  data-tip="Replay morning check-in"
-                >
-                  <RotateCcw size={16} strokeWidth={2.2} />
-                </button>
-              }
-            >
-              <Today key={run} />
-            </Phone>
-          </div>
-        </aside>
+      <div className="dt-prop-band">
+        <Proposal />
       </div>
-
-      <Proposal />
+      <Rail />
     </div>
+  );
+}
+
+/** A slim chapter rail on the left: where you are, and a click to jump. */
+function Rail() {
+  const stops = [...STORY_STOPS, { label: "The proposal", t: -1 }];
+  const [at, setAt] = useState(0);
+  const [fill, setFill] = useState(0);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      const story = document.querySelector<HTMLElement>(".dt-story");
+      const band = document.querySelector<HTMLElement>(".dt-prop-band");
+      if (!story || !band) return;
+      const r = story.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      const t = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) * STORY_BEATS : 0;
+      const inProp = band.getBoundingClientRect().top < window.innerHeight * 0.5;
+      setDark(band.getBoundingClientRect().top < window.innerHeight * 0.5);
+      let i = 0;
+      STORY_STOPS.forEach((s, k) => {
+        if (t >= s.t - 0.05) i = k;
+      });
+      setAt(inProp ? stops.length - 1 : i);
+      // fill: story progress across the first stops, then the last segment into the proposal
+      const seg = 1 / (stops.length - 1);
+      const next = STORY_STOPS[i + 1]?.t ?? STORY_BEATS;
+      const within = Math.max(0, Math.min(1, (t - STORY_STOPS[i].t) / (next - STORY_STOPS[i].t)));
+      setFill(inProp ? 1 : Math.min(1, seg * (i + within)));
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    frame();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const go = (t: number) => {
+    if (t < 0) {
+      document.querySelector(".dt-prop-band")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const story = document.querySelector<HTMLElement>(".dt-story");
+    if (story) window.scrollTo({ top: storyTop(story, t), behavior: "smooth" });
+  };
+
+  return (
+    <nav className={`dt-rail ${dark ? "is-dark" : ""}`} aria-label="Chapters">
+      <span className="dt-rail-track" aria-hidden>
+        <span className="dt-rail-fill" style={{ transform: `scaleY(${fill})` }} />
+      </span>
+      {stops.map((s, i) => (
+        <button
+          key={s.label}
+          className={`dt-rail-stop ${i === at ? "is-at" : ""} ${i < at ? "is-past" : ""}`}
+          style={{ top: `${(i / (stops.length - 1)) * 100}%` }}
+          onClick={() => go(s.t)}
+          aria-current={i === at ? "step" : undefined}
+        >
+          <span className="dt-rail-dot" />
+          <span className="dt-rail-label">{s.label}</span>
+        </button>
+      ))}
+    </nav>
   );
 }

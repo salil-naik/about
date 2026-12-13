@@ -180,3 +180,39 @@ Salil's feedback on pass 3, applied together:
 - **No ring pulse after the check-in.** Instead the eyebrow changes to "Tuned to this morning", the name fades in and the glass re-pours.
 - **"Why this drink?" stays closed by default,** including after a check-in.
 - **Week ticks are one colour, brand green,** matching the streak chip. Per-drink colours looked busy; which drink it was shows on hover/long-press. Today is a neutral white-outlined pill with a dashed green ring (the next tick), so amber lives only in the hero.
+
+## Landing page: the opening scroll (14 Dec)
+
+The page now opens with a pinned, scroll-driven story (`Story.tsx`), in the hand-drawn style of the Zantye page (Caveat notes, curved arrows and loose rings that draw in):
+
+1. Today's home screen alone, under the headline.
+2. Its five problems drawn on one at a time, in red.
+3. Old screen slides left, the redesign arrives on the right, no markings, labelled "today" / "redesign".
+4. The redesign moves to the centre.
+5. Six decisions drawn on one at a time, in brand green. Their arrows are measured from the live phone, so they stay accurate.
+
+Then the proposal follows. The phone stays interactive; the check-in sheet no longer pops up by itself in the story (the replay button beside the phone plays it). Under 900px wide it falls back to a stacked version with the notes as lists. The old two-column intro and bullet lists are gone; the story replaces them.
+
+### Story, second pass (14 Dec)
+
+- **The redesign opens on the check-in.** After the side by side, the phone centres and the check-in sheet rises and fills itself in (sleep 4, calm 2, energy 3, focus 4), with a note: it's once a day, so it greets you on the first open and has no page or tab of its own. Scrolling on closes it into the tuned drink ("Tuned to this morning"), and the six decisions follow.
+- **Smoother:** phone movement now follows the scroll instead of jumping on a timer; captions crossfade; the side by side holds for two beats; the whole story is ~6.8 screens instead of ~8.7.
+- **The phone no longer steals the wheel.** Its own scroll is locked during the story (before, scrolling over it scrolled the phone and the arrows drifted). The button beside it hands the phone to the visitor: an empty check-in to try, notes hidden.
+- **"Try it yourself" toggle.** A labelled green pill under the phone, offered once the tuned drink is on screen. On: notes fade out, the phone scrolls and taps like the app, a green ring marks it as live, the caption becomes "Your turn · Tap around. It's the real screen.", and a replay button beside the phone opens an empty check-in. The pill becomes "Show notes" to go back. Scrolling back above the redesign switches it off so the earlier beats play as designed.
+
+### Page colour, copy and a fruit picker (14 Dec)
+
+- **The story moved to a warm paper page (#f1eee7).** The phones are black, so on a black page they disappeared into it; on paper they read like product shots, and the hand-drawn notes read like a design review marked up in pen (red ink for problems, deep green for decisions). Neon green is kept for brand moments: "Try it yourself" and the D. The proposal sits in a dark band the page scrolls into, so the switch from story to pitch is deliberate.
+- **Fruit picker in "Try it yourself":** Mango, Apple, Pineapple and Raspberry beside the phone. It swaps the flavour base only; the drink name and boosters stay, and the glass re-pours in the new colour with the card light following.
+- **Copy tightened** across captions and notes (e.g. "Plenty of numbers. No next step.", "Missed days get red crosses. It feels like a telling-off.", "Order, one tap away, and finally labelled.").
+
+### Header, chapter rail and scroll settling (14 Dec)
+
+- **Header:** avatar and name with "Product design proposal" on the left; "Prepared for [D] DrinkThis by Posipher · Dec 2026" in the middle; a dark "Skip to the proposal" button on the right for anyone who's seen the story before.
+- **Chapter rail** on the left (desktop only): six stops (Intro, What's in the way, Before and after, The check-in, The redesign, The proposal), a line that fills as you go, the current chapter labelled, all labels on hover, click to jump. It flips to white over the dark proposal.
+- **No hard scroll snapping.** It fights trackpads and the notes are meant to build gradually. Instead, if scrolling stops halfway through one of the two phone moves, it finishes the move in the direction you were going.
+- **"Try it yourself" no longer draws a green ring**; the phone lifts slightly toward you with a deeper shadow. "Show notes" scrolls the phone back to the top.
+- **Tall screens:** the phone now sits centred in the space under the caption (and can grow to 900px tall), instead of being pinned to the bottom with a gap above it.
+- **Paper:** a dotted notebook page: flat cream with a barely-there grain, and a 26px dot grid on the pinned stage so it stays still while the story plays. (A fibre texture was tried first and read as plywood.)
+- **Check-in gets room.** It was on screen for under a beat (~240px of scroll, ~50px after the move settled), so it could flash past. It now has three beats (~860px at 900px tall): the sheet rises, the four answers tap in one by one as you scroll (not on a timer), then it holds before closing into the tuned drink.
+- **"Try it yourself"** is an ink-black pill with a small pulsing green dot, matching "Skip to the proposal", instead of a neon-green block on the cream page. "Show notes" stays white.

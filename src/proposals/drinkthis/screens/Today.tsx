@@ -16,7 +16,7 @@ import { StatusBar } from "../Phone";
 import { Fruit } from "../Fruit";
 import { Glass } from "../Glass";
 import { Rings } from "./Rings";
-import { ACCENT, DEFAULT_RECIPE, METRICS, recipeFor, type Answers, type Recipe } from "../data";
+import { ACCENT, DEFAULT_RECIPE, LIQUID, METRICS, recipeFor, type Answers, type Recipe } from "../data";
 import { CheckInSheet } from "./CheckInSheet";
 
 // Mon 8 – Sun 14 Dec. Today is Saturday 13; Sunday hasn't happened yet.
@@ -34,22 +34,56 @@ const WEEK: Day[] = [
 // Machine status only earns a line when something is wrong.
 const MACHINE = { online: true, where: "3rd floor kitchen" };
 
-type Props = { onOrder?: () => void; onEdit?: () => void };
+// Answers the landing-page story fills in for you. Calm is lowest, so the
+// drink stays Calm Focus and the notes around the phone still line up.
+export const DEMO_ANSWERS: Answers = { sleep: 4, calm: 2, energy: 3, focus: 4 };
 
-export function Today({ onOrder, onEdit }: Props) {
+// demo: driven by the landing-page story instead of by taps.
+//   "idle"    yesterday's drink, sheet closed
+//   "checkin" the sheet is open and fills itself in
+//   "tuned"   the sheet has closed and today's drink is tuned
+// base: swap the flavour base (from the landing page's fruit picker). The drink
+// and its boosters stay the same; the glass, fruit and colours follow the base.
+type Props = {
+  onOrder?: () => void;
+  onEdit?: () => void;
+  autoCheckIn?: boolean;
+  demo?: "idle" | "checkin" | "tuned";
+  base?: Recipe["base"];
+  demoFilled?: number; // how many check-in answers the story has tapped in so far
+};
+
+export function Today({ onOrder, onEdit, autoCheckIn = true, demo, base, demoFilled }: Props) {
   const [answers, setAnswers] = useState<Answers | null>(null);
   const [sheet, setSheet] = useState(false);
   const [tuned, setTuned] = useState(0);
   const [why, setWhy] = useState(false);
-  const recipe = answers ? recipeFor(answers) : DEFAULT_RECIPE;
+  const tunedRecipe = answers ? recipeFor(answers) : DEFAULT_RECIPE;
+  const recipe = base ? { ...tunedRecipe, base, liquid: [...LIQUID[base]] as [string, string] } : tunedRecipe;
   // Yesterday's scores line up with the default drink: Calm was the low one.
   const scores = answers ? METRICS.map((m) => answers[m.key]) : [4, 2, 3, 4];
 
   // The check-in greets you when you open the app in the morning.
   useEffect(() => {
+    if (!autoCheckIn) return;
     const t = setTimeout(() => setSheet(true), 700);
     return () => clearTimeout(t);
-  }, []);
+  }, [autoCheckIn]);
+
+  useEffect(() => {
+    if (!demo) return;
+    if (demo === "idle") {
+      setSheet(false);
+      setAnswers(null);
+    } else if (demo === "checkin") {
+      setSheet(true);
+    } else {
+      // The story's tuned drink is the same Mango as before, so nothing re-pours:
+      // only the eyebrow and the check-in label change. No remount, no replayed animation.
+      setSheet(false);
+      setAnswers(DEMO_ANSWERS);
+    }
+  }, [demo]);
 
   const submit = (a: Answers) => {
     setAnswers(a);
@@ -76,11 +110,15 @@ export function Today({ onOrder, onEdit }: Props) {
           <img className="dt-avatar" src="/drinkthis/avatar.jpg" alt="Salil" width={36} height={36} />
         </header>
 
-        <section key={tuned} className={`dt-drink-card ${tuned ? "is-tuned" : ""}`}>
+        <section className={`dt-drink-card ${tuned ? "is-tuned" : ""}`}>
           <div className="dt-drink-top">
             <div>
-              <p className="dt-eyebrow">{answers ? "Tuned to this morning" : "Today's drink"}</p>
-              <h2 className="dt-drink-name">{recipe.name}</h2>
+              {/* Keyed by its text, so only the eyebrow fades when it changes. */}
+              <p key={answers ? "tuned" : "today"} className="dt-eyebrow dt-fade">
+                {answers ? "Tuned to this morning" : "Today's drink"}
+              </p>
+              {/* A real check-in replays the name's entrance; the story's demo doesn't. */}
+              <h2 key={`${recipe.name}-${tuned}`} className="dt-drink-name">{recipe.name}</h2>
               <p className="dt-drink-meta">{recipe.base} · 330 ml</p>
             </div>
             <div className="dt-hero-art">
@@ -184,7 +222,8 @@ export function Today({ onOrder, onEdit }: Props) {
       </div>
       <div className="dt-dock-fade" aria-hidden />
       <TabBar active="today" onOrder={onOrder} />
-      <CheckInSheet open={sheet} onClose={() => setSheet(false)} onSubmit={submit} />
+      <CheckInSheet open={sheet} onClose={() => setSheet(false)} onSubmit={submit} autofill={demo === "checkin" ? DEMO_ANSWERS : undefined}
+        filled={demo === "checkin" ? demoFilled : undefined} />
     </div>
   );
 }

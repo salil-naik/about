@@ -17,10 +17,22 @@ const QUESTION: Record<MetricKey, string> = {
   focus: "How's your focus?",
 };
 
-type Props = { open: boolean; onClose: () => void; onSubmit: (a: Full) => void };
+// autofill: taps the answers in one by one, for the landing-page story.
+// filled: with autofill, show exactly the first N answers (driven by scroll) instead of a timer.
+type Props = { open: boolean; onClose: () => void; onSubmit: (a: Full) => void; autofill?: Full; filled?: number };
 
-export function CheckInSheet({ open, onClose, onSubmit }: Props) {
+export function CheckInSheet({ open, onClose, onSubmit, autofill, filled }: Props) {
   const [answers, setAnswers] = useState<Answers>({});
+
+  useEffect(() => {
+    if (!open || !autofill) return;
+    if (filled !== undefined) {
+      setAnswers(Object.fromEntries(METRICS.slice(0, filled).map((m) => [m.key, autofill[m.key]])));
+      return;
+    }
+    const ts = METRICS.map((m, i) => setTimeout(() => setAnswers((a) => ({ ...a, [m.key]: autofill[m.key] })), 650 + i * 280));
+    return () => ts.forEach(clearTimeout);
+  }, [open, autofill, filled]);
   // Keep the sheet mounted for one transition after closing so it can slide out.
   const [mounted, setMounted] = useState(open);
   const [shown, setShown] = useState(false);
