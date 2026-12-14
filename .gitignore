@@ -41,3 +41,8 @@ yarn-error.log*
 # Independent Sites source checkout (published in its own repository)
 /services/learn-waitlist/
 /services/course-waitlist/
+
+# local
+.claude/
+output/pdf/
+output/video/
