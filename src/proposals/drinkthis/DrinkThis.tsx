@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ArrowRight, Lock } from "lucide-react";
 import { Proposal } from "./Proposal";
 import { Ideas } from "./Ideas";
 import { Story, STORY_BEATS, STORY_STOPS, storyTop } from "./Story";
@@ -24,7 +24,7 @@ function useHiddenPage() {
   }, []);
 }
 
-export default function DrinkThis() {
+function DrinkThisPage() {
   useHiddenPage();
 
   return (
@@ -135,5 +135,64 @@ function Rail() {
         </button>
       ))}
     </nav>
+  );
+}
+
+// Light client-side gate (SHA-256 of the password, remembered for the browser session).
+const PASS_HASH = "8ba36ede1aa545ad0134565edcd06b59293e6ecc8e86eccffab5f6ee4ef90f23";
+const KEY = "dt-unlocked";
+
+async function sha(text: string) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export default function DrinkThis() {
+  const [ok, setOk] = useState(() => sessionStorage.getItem(KEY) === "1");
+  const [value, setValue] = useState("");
+  const [bad, setBad] = useState(false);
+
+  useEffect(() => {
+    if (ok) return;
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow";
+    document.head.append(meta);
+    return () => meta.remove();
+  }, [ok]);
+
+  if (ok) return <DrinkThisPage />;
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if ((await sha(value.trim())) === PASS_HASH) {
+      sessionStorage.setItem(KEY, "1");
+      setOk(true);
+    } else {
+      setBad(true);
+    }
+  };
+
+  return (
+    <div className="dt-gate">
+      <form className="dt-gate-card" onSubmit={submit}>
+        <span className="dt-gate-lock"><Lock size={18} strokeWidth={2} /></span>
+        <h1>Password required</h1>
+        <p>This page is protected.</p>
+        <div className={"dt-gate-field" + (bad ? " bad" : "")}>
+          <input
+            type="password"
+            inputMode="numeric"
+            autoFocus
+            value={value}
+            onChange={(e) => { setValue(e.target.value); setBad(false); }}
+            placeholder="Enter password"
+            aria-label="Password"
+          />
+          <button type="submit" aria-label="Unlock"><ArrowRight size={18} strokeWidth={2.2} /></button>
+        </div>
+        <div className="dt-gate-err">{bad ? "Incorrect password" : "\u00a0"}</div>
+      </form>
+    </div>
   );
 }

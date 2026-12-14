@@ -194,6 +194,7 @@ function StoryScroll() {
   const [filled, setFilled] = useState(0);
   const [tags, setTags] = useState(false);
   const [hint, setHint] = useState(true);
+  const [sheetReady, setSheetReady] = useState(false);
 
   // Layout, in px, from the viewport.
   // The caption takes the top ~180px; the phone sits centred in what's left, so tall
@@ -288,9 +289,19 @@ function StoryScroll() {
     };
   }, []);
 
+  useEffect(() => {
+    if (demo !== "checkin") {
+      setSheetReady(false);
+      return;
+    }
+    const t = setTimeout(() => setSheetReady(true), 520); // sheet transition is 0.42s
+    return () => clearTimeout(t);
+  }, [demo]);
+
   const oldVisible = OLD_NOTES.map((_, i) => i < oldOn);
   // The check-in note shows on its own; the decisions build up after it.
-  const newVisible = NEW_NOTES.map((_, i) => (i === 0 ? newOn === 0 : newOn >= i));
+  // …and it waits for the sheet to finish rising, so it never shows (or measures) mid-slide.
+  const newVisible = NEW_NOTES.map((_, i) => (i === 0 ? newOn === 0 && sheetReady : newOn >= i));
 
   return (
     <section ref={section} className={`dt-story ${live ? "is-live" : ""}`} style={{ height: `calc(100vh + ${BEATS * BEAT_VH}vh)` }}>
@@ -358,7 +369,7 @@ function StoryScroll() {
             margin={margin}
             tone="good"
             measureIn={newBox}
-            measureKey={`${newOn}-${demo}-${vp.w}-${vp.h}-${run}`}
+            measureKey={`${newOn}-${demo}-${sheetReady}-${vp.w}-${vp.h}-${run}`}
           />
           <span className={`dt-story-tag is-good ${tags ? "is-on" : ""}`}>redesign</span>
           <button
