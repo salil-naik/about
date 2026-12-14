@@ -2305,7 +2305,7 @@
 .dt-story-intro { padding: 28px 20px 8px; color: var(--pg-ink); }
 .dt-story-intro .dt-kicker { margin: 0 0 12px; color: var(--dt-good); }
 .dt-story-intro h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
-.dt-story-m .dt-story-stage { height: 100svh; }
+.dt-story-m .dt-story-stage { position: relative; height: 100svh; }
 .dt-story-m .dt-story-cap { top: 14px; width: calc(100vw - 40px); }
 .dt-story-m .dt-story-cap .dt-kicker { margin-bottom: 6px; }
 .dt-story-m .dt-story-cap h1 { font-size: 19px; white-space: normal; }
@@ -2331,7 +2331,8 @@
 .dt-m-phone .dt-phone-wrap { width: 100%; height: 100%; }
 .dt-m-phone .dt-old-frame { padding: 2.2%; }
 .dt-m-phone .dt-scroll { overflow: hidden; }
-.dt-m-notes { position: absolute; left: 24px; right: 24px; bottom: 0; padding-top: 10px; text-align: center; }
+.dt-m-notes { position: absolute; left: 20px; right: 20px; bottom: 0; display: flex; flex-direction: column; padding: 10px 0 16px; text-align: center; }
+.dt-m-note-box { position: relative; flex: 1; }
 .dt-m-scroll { color: var(--pg-mute); }
 .dt-m-count {
   margin: 0 0 8px;
@@ -2358,7 +2359,6 @@
 .dt-m-note.is-good { color: var(--dt-good); }
 .dt-m-note.is-on { opacity: 1; transform: translateY(0) rotate(-1.5deg); transition-delay: 0.15s; }
 .dt-story-m .dt-marks-svg .dt-draw { stroke-width: 1.8; }
-.dt-m-snap { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
 
 /* Proposal on narrow screens: keep the handwritten "only $500 more" aside,
    between the two cards and pointing down at Option B. */
@@ -2377,3 +2377,48 @@
   }
   .dt-pp-cards .dt-pp-scribble svg { margin: 14px 0 0; width: 48px; height: 40px; transform: rotate(40deg); }
 }
+
+/* Next / Previous for the mobile story */
+.dt-m-band { touch-action: pan-y; }
+.dt-m-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dt-m-prev,
+.dt-m-next {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+}
+.dt-m-prev:active,
+.dt-m-next:active { transform: scale(0.96); }
+.dt-m-prev { width: 46px; background: #fff; color: var(--pg-ink); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+.dt-m-prev:disabled { opacity: 0.35; cursor: default; }
+.dt-m-next {
+  min-width: 112px;
+  padding: 0 16px 0 20px;
+  background: var(--dt-green);
+  color: #062306;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 22px -12px rgba(20, 120, 20, 0.7);
+}
+.dt-m-dots { display: flex; align-items: center; gap: 5px; }
+.dt-m-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgba(0, 0, 0, 0.14); transition: width 0.3s ease, background 0.3s ease; }
+.dt-m-dots span.is-gap { margin-left: 6px; }
+.dt-m-dots span.is-on { width: 16px; }
+.dt-m-dots span.is-bad.is-on { background: var(--dt-bad); }
+.dt-m-dots span.is-good.is-on { background: var(--dt-good); }
+/* the phone is a picture here: taps go to the swipe, not the app's buttons */
+.dt-m-phone { pointer-events: none; }
+.dt-story-m.is-short .dt-m-note { font-size: 22px; }
+.dt-story-m.is-short .dt-m-prev, .dt-story-m.is-short .dt-m-next { height: 42px; }
+.dt-story-m.is-short .dt-m-prev { width: 42px; }
+.dt-m-next.is-nudge { animation: dt-nudge 2.4s ease-in-out 1.2s infinite; }
+@keyframes dt-nudge { 0%, 70%, 100% { transform: translateX(0); } 80% { transform: translateX(5px); } 90% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .dt-m-next.is-nudge { animation: none; } .dt-m-phone { transition: opacity 0.3s ease; } }

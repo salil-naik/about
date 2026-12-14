@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { PenLine, Pointer, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, PenLine, Pointer, RotateCcw } from "lucide-react";
 import { Phone } from "./Phone";
 import { Today } from "./screens/Today";
 import { Fruit } from "./Fruit";
@@ -535,15 +535,14 @@ function Ring({ box }: { box: Box }) {
   return <path className="dt-draw" pathLength={1} d={d} />;
 }
 
-// Narrow screens: one phone pinned in the middle, one note at a time below it,
-// and the hand-drawn ring on the phone showing where the note applies.
+// Narrow screens: one phone, one note at a time below it, stepped with Next and
+// Previous (or a swipe), and the hand-drawn ring on the phone showing where the note applies.
 type MStep = { tone: "bad" | "good"; i: number; cap: Cap };
 const M_STEPS: MStep[] = [
   ...OLD_NOTES.map((_, i) => ({ tone: "bad" as const, i, cap: "old" as Cap })),
   ...NEW_NOTES.map((_, i) => ({ tone: "good" as const, i, cap: (i === 0 ? "next" : "tuned") as Cap })),
 ];
 const M_NEW_FROM = OLD_NOTES.length; // first step on the new phone (the check-in)
-const M_STEP_VH = 60;
 
 function StoryMobile() {
   const section = useRef<HTMLElement>(null);
@@ -555,6 +554,7 @@ function StoryMobile() {
   const [demo, setDemo] = useState<Demo>("idle");
   const [filled, setFilled] = useState(0);
   const [rings, setRings] = useState<(Box | null)[]>([]);
+  const [touched, setTouched] = useState(false); // the Next button nudges until it's first used
 
   // The stage is 100svh (Safari's smallest viewport), so measure it rather than
   // trusting innerHeight, which grows when the toolbar collapses.
@@ -568,45 +568,42 @@ function StoryMobile() {
     return () => ro.disconnect();
   }, []);
 
-  // The phone gets everything between the caption and the note.
+  // The phone gets everything between the caption and the note + controls.
   const CAP_H = 94;
-  const NOTE_H = 132;
-  const band = { w: stageSize.w, h: Math.max(320, stageSize.h - CAP_H - NOTE_H) };
+  const short = stageSize.h < 600; // small iPhones with Safari's toolbars showing
+  const NOTE_H = short ? 164 : 182;
+  const band = { w: stageSize.w, h: Math.max(220, stageSize.h - CAP_H - NOTE_H) };
   const H = Math.min(band.h - 16, (band.w - 36) / NEW_RATIO);
   const oldW = H * OLD_RATIO;
   const newW = H * NEW_RATIO;
 
+  // The first step shows the whole screen for a moment, then zooms in once it's in view.
   useEffect(() => {
-    let raf = 0;
-    const frame = () => {
-      raf = 0;
-      const el = section.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
-      const t = (span > 0 ? clamp(-r.top / span) : 0) * M_STEPS.length;
-      setStep(Math.min(M_STEPS.length - 1, Math.floor(t)));
-      // A moment on the whole screen before the first zoom, and again as the story ends.
-      setZoomed(t > 0.3 && t < M_STEPS.length - 0.15);
-      // The check-in sheet rises as its step begins and the four answers tap in;
-      // the next step closes it into the tuned drink.
-      const c = t - M_NEW_FROM;
-      setDemo(c < 0.1 ? "idle" : c < 1 ? "checkin" : "tuned");
-      // All four are in by the middle of the step, where the scroll comes to rest.
-      setFilled(Math.max(0, Math.min(4, Math.floor((c - 0.1) / 0.1) + 1)));
-    };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
-    };
-    frame();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => {
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
-      cancelAnimationFrame(raf);
-    };
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.intersectionRatio >= 0.6 && setTimeout(() => setZoomed(true), 700), { threshold: 0.6 });
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
+
+  // The check-in plays out when you arrive on its step: the sheet rises, the answers tap in.
+  useEffect(() => {
+    if (step < M_NEW_FROM) {
+      setDemo("idle");
+      return;
+    }
+    if (step > M_NEW_FROM) {
+      setDemo("tuned");
+      return;
+    }
+    setDemo("idle");
+    setFilled(0);
+    const timers = [
+      setTimeout(() => setDemo("checkin"), 350),
+      ...[1, 2, 3, 4].map((n) => setTimeout(() => setFilled(n), 700 + n * 280)),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [step]);
 
   // Rings on the new phone are measured from the live screen, in the box's px
   // (dividing by the drawn size undoes any zoom).
@@ -639,6 +636,34 @@ function StoryMobile() {
     return () => (clearTimeout(a), clearTimeout(b));
   }, [measure, step, demo]);
 
+  const last = M_STEPS.length - 1;
+  // Each press also brings the whole story into view, so you always land on it exactly.
+  const goTo = (k: number) => {
+    setStep(Math.max(0, Math.min(last, k)));
+    setZoomed(true);
+    setTouched(true);
+    const el = section.current;
+    if (el && Math.abs(el.getBoundingClientRect().top) > 4) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const next = () => {
+    if (step < last) return goTo(step + 1);
+    document.querySelector(".dt-more")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Swipe left or right on the phone to move between notes.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY });
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s = touch.current;
+    touch.current = null;
+    if (!s) return;
+    const dx = e.changedTouches[0].clientX - s.x;
+    const dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) next();
+    else goTo(step - 1);
+  };
+
   const cur = M_STEPS[step];
   const onNew = step >= M_NEW_FROM;
   // Old notes without their own ring get a loose one around the text they point at.
@@ -667,26 +692,13 @@ function StoryMobile() {
   const oldTarget = zoomed && !onNew ? oldRings[cur.i] : null;
   const newTarget = zoomed && onNew && step > M_NEW_FROM ? rings[cur.i] : null;
 
-  // Snap a swipe to the middle of a step, so a quick flick can't skip a note.
-  useEffect(() => {
-    const html = document.documentElement;
-    html.style.scrollSnapType = "y proximity";
-    return () => {
-      html.style.scrollSnapType = "";
-    };
-  }, []);
-
   return (
     <>
       <header className="dt-story-intro">
         <p className="dt-kicker">{CAPTIONS.intro.kicker}</p>
         <h1>{CAPTIONS.intro.title}</h1>
       </header>
-      <section ref={section} className="dt-story dt-story-m" style={{ height: `calc(100svh + ${M_STEPS.length * M_STEP_VH}svh)` }}>
-        {/* the middle of each step, plus the end, where the phone zooms back out and the story lets go */}
-        {[...M_STEPS.map((_, k) => k + 0.5), M_STEPS.length].map((k) => (
-          <span key={k} className="dt-m-snap" style={{ top: stageSize.h * (M_STEP_VH / 100) * k }} aria-hidden />
-        ))}
+      <section ref={section} className={`dt-story dt-story-m ${short ? "is-short" : ""}`} aria-roledescription="carousel" aria-label="Today's home screen and the redesign">
         <div className="dt-story-stage" ref={stage}>
           {(["old", "next", "tuned"] as Cap[]).map((k) => (
             <div key={k} className={`dt-story-cap ${cur.cap === k ? "is-on" : ""}`} aria-hidden={cur.cap !== k}>
@@ -695,7 +707,7 @@ function StoryMobile() {
             </div>
           ))}
 
-          <div className="dt-m-band" style={{ top: CAP_H, height: band.h }}>
+          <div className="dt-m-band" style={{ top: CAP_H, height: band.h }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             <div className={`dt-m-phone ${onNew ? "" : "is-on"}`} style={{ width: oldW, height: H, transform: place(oldW, oldTarget) }}>
               <div className="dt-old-frame">
                 <img src="/drinkthis/before-home.jpg" alt="DrinkThis home screen today" />
@@ -714,16 +726,31 @@ function StoryMobile() {
           <div className="dt-m-notes" style={{ height: NOTE_H }}>
             <p className={`dt-m-count is-${cur.tone}`}>
               {cur.tone === "bad" ? "Opportunities" : "What changed"} · {cur.i + 1} of {count}
-              {step === 0 && <span className="dt-m-scroll"> · scroll ↓</span>}
             </p>
-            {M_STEPS.map((s, k) => {
-              const n = s.tone === "bad" ? OLD_NOTES[s.i] : NEW_NOTES[s.i];
-              return (
-                <p key={k} className={`dt-m-note is-${s.tone} ${k === step ? "is-on" : ""}`} aria-hidden={k !== step}>
-                  {n.text.replace(/\n/g, " ")}
-                </p>
-              );
-            })}
+            <div className="dt-m-note-box" aria-live="polite">
+              {M_STEPS.map((s, k) => {
+                const n = s.tone === "bad" ? OLD_NOTES[s.i] : NEW_NOTES[s.i];
+                return (
+                  <p key={k} className={`dt-m-note is-${s.tone} ${k === step ? "is-on" : ""}`} aria-hidden={k !== step}>
+                    {n.text.replace(/\n/g, " ")}
+                  </p>
+                );
+              })}
+            </div>
+            <div className="dt-m-controls">
+              <button className="dt-m-prev" onClick={() => goTo(step - 1)} disabled={step === 0} aria-label="Previous note">
+                <ChevronLeft size={20} strokeWidth={2.2} />
+              </button>
+              <div className="dt-m-dots" aria-hidden>
+                {M_STEPS.map((s, k) => (
+                  <span key={k} className={`is-${s.tone} ${k === step ? "is-on" : ""} ${k === M_NEW_FROM ? "is-gap" : ""}`} />
+                ))}
+              </div>
+              <button className={`dt-m-next ${touched ? "" : "is-nudge"}`} onClick={next}>
+                {step === last ? "Continue" : "Next"}
+                {step === last ? <ChevronDown size={18} strokeWidth={2.2} /> : <ChevronRight size={18} strokeWidth={2.2} />}
+              </button>
+            </div>
           </div>
         </div>
       </section>
