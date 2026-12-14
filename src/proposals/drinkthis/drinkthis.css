@@ -2306,13 +2306,33 @@
 .dt-story-intro .dt-kicker { margin: 0 0 12px; color: var(--dt-good); }
 .dt-story-intro h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
 .dt-story-m .dt-story-stage { height: 100svh; }
-.dt-story-m .dt-story-cap { top: 18px; width: calc(100vw - 40px); }
+.dt-story-m .dt-story-cap { top: 14px; width: calc(100vw - 40px); }
 .dt-story-m .dt-story-cap .dt-kicker { margin-bottom: 6px; }
 .dt-story-m .dt-story-cap h1 { font-size: 19px; white-space: normal; }
-.dt-m-phone { transform: translateX(-50%); opacity: 0; transition: opacity 0.45s ease; }
+.dt-m-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  /* soft top and bottom edges when the zoomed phone runs past them */
+  -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.dt-m-phone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  opacity: 0;
+  transition: transform 0.75s cubic-bezier(0.65, 0, 0.25, 1), opacity 0.45s ease;
+  will-change: transform;
+}
 .dt-m-phone.is-on { opacity: 1; }
+.dt-m-phone .dt-phone-wrap { width: 100%; height: 100%; }
 .dt-m-phone .dt-old-frame { padding: 2.2%; }
-.dt-m-notes { position: absolute; left: 24px; right: 24px; text-align: center; }
+.dt-m-phone .dt-scroll { overflow: hidden; }
+.dt-m-notes { position: absolute; left: 24px; right: 24px; bottom: 0; padding-top: 10px; text-align: center; }
+.dt-m-scroll { color: var(--pg-mute); }
 .dt-m-count {
   margin: 0 0 8px;
   font-size: 11px;
@@ -2328,7 +2348,7 @@
   margin: 0;
   font-family: var(--dt-hand);
   font-weight: 700;
-  font-size: 25px;
+  font-size: 24px;
   line-height: 1.08;
   opacity: 0;
   transform: translateY(8px) rotate(-1.5deg);
@@ -2337,5 +2357,23 @@
 .dt-m-note.is-bad { color: var(--dt-bad); }
 .dt-m-note.is-good { color: var(--dt-good); }
 .dt-m-note.is-on { opacity: 1; transform: translateY(0) rotate(-1.5deg); transition-delay: 0.15s; }
-.dt-story-m .dt-story-hint { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%); }
-.dt-story-m .dt-marks-svg .dt-draw { stroke-width: 2.6; }
+.dt-story-m .dt-marks-svg .dt-draw { stroke-width: 1.8; }
+.dt-m-snap { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; }
+
+/* Proposal on narrow screens: keep the handwritten "only $500 more" aside,
+   between the two cards and pointing down at Option B. */
+@media (max-width: 900px) {
+  .dt-pp-card.is-a { order: 1; }
+  .dt-pp-scribble { order: 2; }
+  .dt-pp-card.is-b { order: 3; }
+  .dt-pp-cards .dt-pp-scribble {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin: 4px 0 -6px;
+  }
+  .dt-pp-cards .dt-pp-scribble svg { margin: 14px 0 0; width: 48px; height: 40px; transform: rotate(40deg); }
+}

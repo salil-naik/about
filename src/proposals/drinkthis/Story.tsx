@@ -547,18 +547,34 @@ const M_STEP_VH = 60;
 
 function StoryMobile() {
   const section = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const newBox = useRef<HTMLDivElement>(null);
-  const vp = useViewport();
+  const [stageSize, setStageSize] = useState({ w: window.innerWidth, h: window.innerHeight });
   const [step, setStep] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
   const [demo, setDemo] = useState<Demo>("idle");
   const [filled, setFilled] = useState(0);
   const [rings, setRings] = useState<(Box | null)[]>([]);
 
-  // The phone takes a little over half the screen; the note sits in what's left.
-  const H = Math.min(vp.h * 0.56, 600);
+  // The stage is 100svh (Safari's smallest viewport), so measure it rather than
+  // trusting innerHeight, which grows when the toolbar collapses.
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const fit = () => setStageSize({ w: el.clientWidth, h: el.clientHeight });
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // The phone gets everything between the caption and the note.
+  const CAP_H = 94;
+  const NOTE_H = 132;
+  const band = { w: stageSize.w, h: Math.max(320, stageSize.h - CAP_H - NOTE_H) };
+  const H = Math.min(band.h - 16, (band.w - 36) / NEW_RATIO);
   const oldW = H * OLD_RATIO;
   const newW = H * NEW_RATIO;
-  const top = 92;
 
   useEffect(() => {
     let raf = 0;
@@ -570,11 +586,14 @@ function StoryMobile() {
       const span = r.height - window.innerHeight;
       const t = (span > 0 ? clamp(-r.top / span) : 0) * M_STEPS.length;
       setStep(Math.min(M_STEPS.length - 1, Math.floor(t)));
+      // A moment on the whole screen before the first zoom, and again as the story ends.
+      setZoomed(t > 0.3 && t < M_STEPS.length - 0.15);
       // The check-in sheet rises as its step begins and the four answers tap in;
       // the next step closes it into the tuned drink.
       const c = t - M_NEW_FROM;
       setDemo(c < 0.1 ? "idle" : c < 1 ? "checkin" : "tuned");
-      setFilled(Math.max(0, Math.min(4, Math.floor((c - 0.2) / 0.15) + 1)));
+      // All four are in by the middle of the step, where the scroll comes to rest.
+      setFilled(Math.max(0, Math.min(4, Math.floor((c - 0.1) / 0.1) + 1)));
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -589,7 +608,8 @@ function StoryMobile() {
     };
   }, []);
 
-  // Rings on the new phone are measured from the live screen, in the box's px.
+  // Rings on the new phone are measured from the live screen, in the box's px
+  // (dividing by the drawn size undoes any zoom).
   const measure = useCallback(() => {
     const box = newBox.current;
     if (!box) return;
@@ -629,6 +649,33 @@ function StoryMobile() {
   });
   const count = cur.tone === "bad" ? OLD_NOTES.length : NEW_NOTES.length;
 
+  // Zoom so the ringed spot fills most of the width, then pan it to the middle
+  // without letting the phone's edge come inside the band.
+  const place = (w: number, target: Box | null | undefined) => {
+    const left = (band.w - w) / 2;
+    const top = (band.h - H) / 2;
+    if (!target) return `translate(${left}px, ${top}px) scale(1)`;
+    const s = Math.max(1.2, Math.min(1.55, (band.w * 0.86) / target.w, (band.h * 0.7) / target.h));
+    const cx = target.x + target.w / 2;
+    const cy = target.y + target.h / 2;
+    const fitX = (lo: number, hi: number, v: number) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));
+    const x = fitX(band.w - w * s, 0, band.w / 2 - s * cx);
+    const y = fitX(band.h - H * s, 0, band.h / 2 - s * cy);
+    return `translate(${x}px, ${y}px) scale(${s})`;
+  };
+  // The check-in is about the whole sheet arriving, so it stays zoomed out.
+  const oldTarget = zoomed && !onNew ? oldRings[cur.i] : null;
+  const newTarget = zoomed && onNew && step > M_NEW_FROM ? rings[cur.i] : null;
+
+  // Snap a swipe to the middle of a step, so a quick flick can't skip a note.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.style.scrollSnapType = "y proximity";
+    return () => {
+      html.style.scrollSnapType = "";
+    };
+  }, []);
+
   return (
     <>
       <header className="dt-story-intro">
@@ -636,7 +683,11 @@ function StoryMobile() {
         <h1>{CAPTIONS.intro.title}</h1>
       </header>
       <section ref={section} className="dt-story dt-story-m" style={{ height: `calc(100svh + ${M_STEPS.length * M_STEP_VH}svh)` }}>
-        <div className="dt-story-stage">
+        {/* the middle of each step, plus the end, where the phone zooms back out and the story lets go */}
+        {[...M_STEPS.map((_, k) => k + 0.5), M_STEPS.length].map((k) => (
+          <span key={k} className="dt-m-snap" style={{ top: stageSize.h * (M_STEP_VH / 100) * k }} aria-hidden />
+        ))}
+        <div className="dt-story-stage" ref={stage}>
           {(["old", "next", "tuned"] as Cap[]).map((k) => (
             <div key={k} className={`dt-story-cap ${cur.cap === k ? "is-on" : ""}`} aria-hidden={cur.cap !== k}>
               <p className="dt-kicker">{CAPTIONS[k].kicker}</p>
@@ -644,23 +695,26 @@ function StoryMobile() {
             </div>
           ))}
 
-          <div className={`dt-story-phone dt-m-phone ${onNew ? "" : "is-on"}`} style={{ width: oldW, height: H, top }}>
-            <div className="dt-old-frame">
-              <img src="/drinkthis/before-home.jpg" alt="DrinkThis home screen today" />
+          <div className="dt-m-band" style={{ top: CAP_H, height: band.h }}>
+            <div className={`dt-m-phone ${onNew ? "" : "is-on"}`} style={{ width: oldW, height: H, transform: place(oldW, oldTarget) }}>
+              <div className="dt-old-frame">
+                <img src="/drinkthis/before-home.jpg" alt="DrinkThis home screen today" />
+              </div>
+              <MobileRings rings={oldRings} on={onNew || !zoomed ? -1 : cur.i} w={oldW} h={H} tone="bad" />
             </div>
-            <MobileRings rings={oldRings} on={onNew ? -1 : cur.i} w={oldW} h={H} tone="bad" />
+
+            <div ref={newBox} className={`dt-m-phone is-new ${onNew ? "is-on" : ""}`} style={{ width: newW, height: H, transform: place(newW, newTarget) }}>
+              <Phone>
+                <Today demo={demo} demoFilled={filled} />
+              </Phone>
+              <MobileRings rings={rings} on={onNew ? cur.i : -1} w={newW} h={H} tone="good" />
+            </div>
           </div>
 
-          <div ref={newBox} className={`dt-story-phone dt-m-phone is-new ${onNew ? "is-on" : ""}`} style={{ width: newW, height: H, top }}>
-            <Phone>
-              <Today demo={demo} demoFilled={filled} />
-            </Phone>
-            <MobileRings rings={rings} on={onNew ? cur.i : -1} w={newW} h={H} tone="good" />
-          </div>
-
-          <div className="dt-m-notes" style={{ top: top + H + 22 }}>
+          <div className="dt-m-notes" style={{ height: NOTE_H }}>
             <p className={`dt-m-count is-${cur.tone}`}>
               {cur.tone === "bad" ? "Opportunities" : "What changed"} · {cur.i + 1} of {count}
+              {step === 0 && <span className="dt-m-scroll"> · scroll ↓</span>}
             </p>
             {M_STEPS.map((s, k) => {
               const n = s.tone === "bad" ? OLD_NOTES[s.i] : NEW_NOTES[s.i];
@@ -670,14 +724,6 @@ function StoryMobile() {
                 </p>
               );
             })}
-          </div>
-
-          <div className={`dt-story-hint ${step === 0 ? "is-on" : ""}`} aria-hidden>
-            scroll
-            <svg viewBox="0 0 24 40" width="16">
-              <path d="M12 3C10 14 14 24 12 35" />
-              <path d="M6 28 12 36 18 28" />
-            </svg>
           </div>
         </div>
       </section>
