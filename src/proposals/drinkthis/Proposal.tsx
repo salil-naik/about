@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 // the hours. Hours are summed from the line items.
 
 const RATE = 45; // USD per hour
-const HOURS_PER_WEEK = 33; // ~3 hrs each weekday + 8–10 hrs each weekend day
 
 type Line = { item: string; hrs: number };
 
@@ -37,17 +36,18 @@ const B_BUILD: Line[] = [
   { item: "Animations and interactions", hrs: 12 },
   { item: "API integration and new features", hrs: 15 },
   { item: "Machine pairing (NFC) and dispensing", hrs: 10 },
+  { item: "Recorded codebase walkthrough and handover docs", hrs: 5 },
 ];
 
 const total = (...groups: Line[][]) => groups.flat().reduce((a, l) => a + l.hrs, 0);
 const A_HRS = total(STRATEGY, A_DESIGN); // 133
-const B_HRS = total(STRATEGY, B_DESIGN, B_BUILD); // 200
+const B_HRS = total(STRATEGY, B_DESIGN, B_BUILD); // 205
 
 const A_PRICE = 6000; // ≈ A_HRS × $45, rounded
-const B_LIST = B_HRS * RATE; // 9,000 at the full rate
-const B_PRICE = B_LIST - 2500; // 6,500: discounted so B is the easy choice
+const B_LIST = B_HRS * RATE; // 9,225 at the full rate
+const B_PRICE = 6500; // discounted so B is the easy choice; the 30-day bug-fix window is free on top
 
-// At ~33 hrs a week: 133 hrs is 4 weeks, 200 hrs is 6 (a few hours of slack each).
+// At ~33 hrs a week (~3 hrs each weekday + 8–10 each weekend day): 133 hrs is 4 weeks, 205 hrs is about 6.
 const A_WEEKS = 4;
 const B_WEEKS = 6;
 
@@ -55,17 +55,15 @@ const usd = (n: number) => "$" + n.toLocaleString("en-US");
 
 // Same order in both cards. [item, in A, in B]
 const DELIVERABLES: [string, boolean, boolean][] = [
-  ["UX audit of the current app", true, true],
-  ["User journeys and navigation", true, true],
+  ["UX audit, journeys and navigation", true, true],
   ["Engagement plan and new features", true, true],
   ["Design system", true, true],
   ["Redesign of all ~40 screens, plus new ones", true, true],
   ["App Store and Play Store listing assets", true, true],
-  ["Figma files and interactive prototype", true, false],
-  ["Developer handoff", true, false],
-  ["Built in your React Native app", false, true],
-  ["API and machine (NFC) integration", false, true],
+  ["Figma files, prototype and developer handoff", true, false],
+  ["Built in React Native, with API and NFC integration", false, true],
   ["Weekly test builds, QA and release", false, true],
+  ["30 days of fixes, plus a recorded handover", false, true],
 ];
 
 export function Proposal() {
@@ -155,10 +153,6 @@ export function Proposal() {
           </Hours>
           <Hours title="Design + React Native" sub="Option B" lines={[...B_DESIGN, ...B_BUILD]} />
         </div>
-        <p className="dt-pp-fine">
-          Timelines assume about {HOURS_PER_WEEK} hrs a week and feedback from your team within two working days. Option B covers the existing APIs, 2–3 new features agreed in
-          discovery, and two rounds of revisions; anything beyond that is billed at {usd(RATE)}/hr.
-        </p>
       </section>
 
       <footer className="dt-pp-foot">

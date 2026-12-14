@@ -11,7 +11,7 @@ type Demo = "idle" | "checkin" | "tuned";
 
 // The opening of the page, told on scroll:
 //   1. today's home screen, alone
-//   2. its problems, drawn on one at a time
+//   2. its opportunities, drawn on one at a time
 //   3. old on the left, redesign on the right, no markings
 //   4. the redesign moves to the centre
 //   5. its decisions, drawn on one at a time
@@ -28,34 +28,34 @@ type Note = { text: string; side: "left" | "right"; dy?: number } & Target;
 
 const OLD_NOTES: Note[] = [
   {
-    text: "“Here’s your overview.”\nBut not a word about today’s drink.",
+    text: "It opens on an overview.\nToday’s drink could lead instead.",
     side: "left",
     pct: { x: 0.11, y: 0.237 },
     dy: -34,
   },
   {
-    text: "Missed days get red crosses.\nIt feels like a telling-off.",
+    text: "Missed days show as red crosses.\nA softer mark could keep people going.",
     side: "left",
     pct: { x: 0.09, y: 0.348 },
     ring: { x: 0.09, y: 0.312, w: 0.82, h: 0.072 },
     dy: 26,
   },
   {
-    text: "“3 days streak” and 43%.\nWhich one matters?",
+    text: "A streak and a percentage.\nOne clear number might land better.",
     side: "right",
     pct: { x: 0.93, y: 0.383 },
     ring: { x: 0.81, y: 0.362, w: 0.13, h: 0.044 },
     dy: -28,
   },
   {
-    text: "A skipped check-in counts as 0,\nso the chart looks like a crash.",
+    text: "A skipped check-in reads as 0,\nso the chart dips more than it should.",
     side: "left",
     pct: { x: 0.11, y: 0.735 },
     ring: { x: 0.11, y: 0.7, w: 0.44, h: 0.07 },
     dy: -24,
   },
   {
-    text: "The one thing to do\nis a “D” with no label.",
+    text: "Ordering sits behind the “D”.\nA label would make it easier to find.",
     side: "right",
     pct: { x: 0.6, y: 0.853 },
     ring: { x: 0.4, y: 0.8, w: 0.2, h: 0.105 },
@@ -94,7 +94,7 @@ const NEW_NOTES: Note[] = [
     dy: 26,
   },
   {
-    text: "A tick for every drink.\nMissed days stay blank,\nnever red.",
+    text: "A tick for every drink.\nMissed days simply\nstay blank.",
     side: "left",
     sel: ".dt-week",
     anchor: "left",
@@ -110,7 +110,7 @@ const NEW_NOTES: Note[] = [
     dy: 46,
   },
   {
-    text: "Order, one tap away,\nand finally labelled.",
+    text: "Order, one tap away,\nand clearly labelled.",
     side: "right",
     sel: ".dt-dock-order",
     anchor: "right",
@@ -121,7 +121,7 @@ const NEW_NOTES: Note[] = [
 
 const CAPTIONS = {
   intro: { kicker: "A proposal for DrinkThis", title: "From a dashboard you check\nto a drink you look forward to." },
-  old: { kicker: "01 · The home screen today", title: "Plenty of numbers. No next step." },
+  old: { kicker: "01 · The home screen today", title: "Great data. Room for a clearer next step." },
   compare: { kicker: "02 · Before and after", title: "Same data, with somewhere to go." },
   next: { kicker: "03 · The redesign", title: "The morning starts with a ten-second check-in." },
   tuned: { kicker: "03 · The redesign", title: "Then today’s drink, tuned to your answers." },
@@ -149,7 +149,7 @@ const MOVE = 0.8; // …and takes this long
 export const STORY_BEATS = BEATS;
 export const STORY_STOPS: { label: string; t: number }[] = [
   { label: "Intro", t: 0 },
-  { label: "What's in the way", t: OLD_FROM + 0.05 },
+  { label: "Opportunities", t: OLD_FROM + 0.05 },
   { label: "Before and after", t: COMPARE + 0.9 },
   { label: "The check-in", t: CHECKIN + 0.75 },
   { label: "The redesign", t: NEW_FROM + 0.1 },
@@ -172,7 +172,7 @@ const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 
 
 export function Story() {
   const narrow = useNarrow();
-  return narrow ? <StoryStatic /> : <StoryScroll />;
+  return narrow ? <StoryMobile /> : <StoryScroll />;
 }
 
 function StoryScroll() {
@@ -535,42 +535,164 @@ function Ring({ box }: { box: Box }) {
   return <path className="dt-draw" pathLength={1} d={d} />;
 }
 
-// Phones and simple lists for narrow screens, where pinned scrolling and
-// side notes don't fit.
-function StoryStatic() {
-  const [run, setRun] = useState(0);
-  const [played, setPlayed] = useState(false);
+// Narrow screens: one phone pinned in the middle, one note at a time below it,
+// and the hand-drawn ring on the phone showing where the note applies.
+type MStep = { tone: "bad" | "good"; i: number; cap: Cap };
+const M_STEPS: MStep[] = [
+  ...OLD_NOTES.map((_, i) => ({ tone: "bad" as const, i, cap: "old" as Cap })),
+  ...NEW_NOTES.map((_, i) => ({ tone: "good" as const, i, cap: (i === 0 ? "next" : "tuned") as Cap })),
+];
+const M_NEW_FROM = OLD_NOTES.length; // first step on the new phone (the check-in)
+const M_STEP_VH = 60;
+
+function StoryMobile() {
+  const section = useRef<HTMLElement>(null);
+  const newBox = useRef<HTMLDivElement>(null);
+  const vp = useViewport();
+  const [step, setStep] = useState(0);
+  const [demo, setDemo] = useState<Demo>("idle");
+  const [filled, setFilled] = useState(0);
+  const [rings, setRings] = useState<(Box | null)[]>([]);
+
+  // The phone takes a little over half the screen; the note sits in what's left.
+  const H = Math.min(vp.h * 0.56, 600);
+  const oldW = H * OLD_RATIO;
+  const newW = H * NEW_RATIO;
+  const top = 92;
+
+  useEffect(() => {
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      const el = section.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const span = r.height - window.innerHeight;
+      const t = (span > 0 ? clamp(-r.top / span) : 0) * M_STEPS.length;
+      setStep(Math.min(M_STEPS.length - 1, Math.floor(t)));
+      // The check-in sheet rises as its step begins and the four answers tap in;
+      // the next step closes it into the tuned drink.
+      const c = t - M_NEW_FROM;
+      setDemo(c < 0.1 ? "idle" : c < 1 ? "checkin" : "tuned");
+      setFilled(Math.max(0, Math.min(4, Math.floor((c - 0.2) / 0.15) + 1)));
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    frame();
+    window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Rings on the new phone are measured from the live screen, in the box's px.
+  const measure = useCallback(() => {
+    const box = newBox.current;
+    if (!box) return;
+    const b = box.getBoundingClientRect();
+    const sx = newW / b.width;
+    const sy = H / b.height;
+    setRings(
+      NEW_NOTES.map((n) => {
+        if (!("sel" in n)) return null;
+        const el = box.querySelector(n.sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const pad = n.ring ?? 3;
+        return {
+          x: (r.left - b.left) * sx - pad,
+          y: (r.top - b.top) * sy - pad,
+          w: r.width * sx + pad * 2,
+          h: r.height * sy + pad * 2,
+        };
+      }),
+    );
+  }, [newW, H]);
+  useEffect(() => {
+    measure();
+    const a = setTimeout(measure, 450);
+    const b = setTimeout(measure, 1000);
+    return () => (clearTimeout(a), clearTimeout(b));
+  }, [measure, step, demo]);
+
+  const cur = M_STEPS[step];
+  const onNew = step >= M_NEW_FROM;
+  // Old notes without their own ring get a loose one around the text they point at.
+  const oldRings = OLD_NOTES.map((n) => {
+    if (!("pct" in n)) return null;
+    const box = n.ring ?? { x: n.pct.x - 0.02, y: n.pct.y - 0.03, w: 0.5, h: 0.06 };
+    return { x: box.x * oldW, y: box.y * H, w: box.w * oldW, h: box.h * H };
+  });
+  const count = cur.tone === "bad" ? OLD_NOTES.length : NEW_NOTES.length;
+
   return (
-    <section className="dt-story-static">
-      <p className="dt-kicker">{CAPTIONS.intro.kicker}</p>
-      <h1>{CAPTIONS.intro.title}</h1>
-      <p className="dt-kicker">{CAPTIONS.old.kicker}</p>
-      <div className="dt-old-frame is-static">
-        <img src="/drinkthis/before-home.jpg" alt="DrinkThis home screen today" />
-      </div>
-      <ol className="dt-story-list is-bad">
-        {OLD_NOTES.map((n) => (
-          <li key={n.text}>{n.text.replace(/\n/g, " ")}</li>
-        ))}
-      </ol>
-      <p className="dt-kicker">{CAPTIONS.next.kicker}</p>
-      <div className="dt-story-static-phone">
-        <Phone
-          side={
-            <button className="dt-replay" onClick={() => (setPlayed(true), setRun((n) => n + 1))} aria-label="Play the morning check-in">
-              <RotateCcw size={16} strokeWidth={2.2} />
-            </button>
-          }
-        >
-          <Today key={run} autoCheckIn={played} />
-        </Phone>
-      </div>
-      <ol className="dt-story-list is-good">
-        {NEW_NOTES.map((n) => (
-          <li key={n.text}>{n.text.replace(/\n/g, " ")}</li>
-        ))}
-      </ol>
-    </section>
+    <>
+      <header className="dt-story-intro">
+        <p className="dt-kicker">{CAPTIONS.intro.kicker}</p>
+        <h1>{CAPTIONS.intro.title}</h1>
+      </header>
+      <section ref={section} className="dt-story dt-story-m" style={{ height: `calc(100svh + ${M_STEPS.length * M_STEP_VH}svh)` }}>
+        <div className="dt-story-stage">
+          {(["old", "next", "tuned"] as Cap[]).map((k) => (
+            <div key={k} className={`dt-story-cap ${cur.cap === k ? "is-on" : ""}`} aria-hidden={cur.cap !== k}>
+              <p className="dt-kicker">{CAPTIONS[k].kicker}</p>
+              <h1>{CAPTIONS[k].title}</h1>
+            </div>
+          ))}
+
+          <div className={`dt-story-phone dt-m-phone ${onNew ? "" : "is-on"}`} style={{ width: oldW, height: H, top }}>
+            <div className="dt-old-frame">
+              <img src="/drinkthis/before-home.jpg" alt="DrinkThis home screen today" />
+            </div>
+            <MobileRings rings={oldRings} on={onNew ? -1 : cur.i} w={oldW} h={H} tone="bad" />
+          </div>
+
+          <div ref={newBox} className={`dt-story-phone dt-m-phone is-new ${onNew ? "is-on" : ""}`} style={{ width: newW, height: H, top }}>
+            <Phone>
+              <Today demo={demo} demoFilled={filled} />
+            </Phone>
+            <MobileRings rings={rings} on={onNew ? cur.i : -1} w={newW} h={H} tone="good" />
+          </div>
+
+          <div className="dt-m-notes" style={{ top: top + H + 22 }}>
+            <p className={`dt-m-count is-${cur.tone}`}>
+              {cur.tone === "bad" ? "Opportunities" : "What changed"} · {cur.i + 1} of {count}
+            </p>
+            {M_STEPS.map((s, k) => {
+              const n = s.tone === "bad" ? OLD_NOTES[s.i] : NEW_NOTES[s.i];
+              return (
+                <p key={k} className={`dt-m-note is-${s.tone} ${k === step ? "is-on" : ""}`} aria-hidden={k !== step}>
+                  {n.text.replace(/\n/g, " ")}
+                </p>
+              );
+            })}
+          </div>
+
+          <div className={`dt-story-hint ${step === 0 ? "is-on" : ""}`} aria-hidden>
+            scroll
+            <svg viewBox="0 0 24 40" width="16">
+              <path d="M12 3C10 14 14 24 12 35" />
+              <path d="M6 28 12 36 18 28" />
+            </svg>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// Just the rings, one at a time, drawn over a phone.
+function MobileRings({ rings, on, w, h, tone }: { rings: (Box | null)[]; on: number; w: number; h: number; tone: "bad" | "good" }) {
+  return (
+    <div className={`dt-marks is-${tone}`} aria-hidden>
+      <svg className="dt-marks-svg" style={{ left: 0, width: w, height: h }} viewBox={`0 0 ${w} ${h}`}>
+        {rings.map((r, i) => (r ? <g key={i} className={i === on ? "is-on" : ""}><Ring box={r} /></g> : null))}
+      </svg>
+    </div>
   );
 }
 

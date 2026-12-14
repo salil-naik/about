@@ -2297,3 +2297,45 @@
 /* a handwritten aside under the cards, instead of a one-item section */
 .dt-pp-nego { max-width: 620px; margin: 44px auto 0; text-align: center; font-size: 15px; line-height: 1.55; color: #4b4842; }
 .dt-pp-nego b { display: block; margin-bottom: 4px; font-family: var(--dt-hand); font-size: 30px; font-weight: 700; color: var(--dt-good); transform: rotate(-1.5deg); }
+
+/* =========================================================
+   Story on narrow screens: the phone stays pinned, one note
+   at a time below it, and a ring on the phone marks the spot.
+   ========================================================= */
+.dt-story-intro { padding: 28px 20px 8px; color: var(--pg-ink); }
+.dt-story-intro .dt-kicker { margin: 0 0 12px; color: var(--dt-good); }
+.dt-story-intro h1 { margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.03em; }
+.dt-story-m .dt-story-stage { height: 100svh; }
+.dt-story-m .dt-story-cap { top: 18px; width: calc(100vw - 40px); }
+.dt-story-m .dt-story-cap .dt-kicker { margin-bottom: 6px; }
+.dt-story-m .dt-story-cap h1 { font-size: 19px; white-space: normal; }
+.dt-m-phone { transform: translateX(-50%); opacity: 0; transition: opacity 0.45s ease; }
+.dt-m-phone.is-on { opacity: 1; }
+.dt-m-phone .dt-old-frame { padding: 2.2%; }
+.dt-m-notes { position: absolute; left: 24px; right: 24px; text-align: center; }
+.dt-m-count {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pg-mute);
+}
+.dt-m-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-family: var(--dt-hand);
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 1.08;
+  opacity: 0;
+  transform: translateY(8px) rotate(-1.5deg);
+  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.dt-m-note.is-bad { color: var(--dt-bad); }
+.dt-m-note.is-good { color: var(--dt-good); }
+.dt-m-note.is-on { opacity: 1; transform: translateY(0) rotate(-1.5deg); transition-delay: 0.15s; }
+.dt-story-m .dt-story-hint { left: 50%; right: auto; bottom: 14px; transform: translateX(-50%); }
+.dt-story-m .dt-marks-svg .dt-draw { stroke-width: 2.6; }
