@@ -57,7 +57,7 @@ function DrinkThisPage({ access }: { access: Access }) {
       </header>
 
       <Story />
-      <Ideas />
+      <Ideas showSignoff={showProposal} />
 
       {showProposal && (
         <div className="dt-prop-band">

@@ -48,7 +48,7 @@ const IDEAS: Idea[] = [
 // slight, fixed tilts so the cards look pinned by hand, not laid out by a grid
 const TILT = [-1.6, 1.1, -0.6, 1.4, -1.2, 0.8];
 
-export function Ideas() {
+export function Ideas({ showSignoff }: { showSignoff: boolean }) {
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
 
@@ -61,7 +61,7 @@ export function Ideas() {
   }, []);
 
   return (
-    <section ref={ref} className={`dt-more ${seen ? "is-seen" : ""}`}>
+    <section ref={ref} className={`dt-more ${seen ? "is-seen" : ""} ${showSignoff ? "" : "is-last"}`}>
       <header className="dt-more-head">
         <p className="dt-kicker">04 · And there’s more</p>
         <h2>That was one screen. Here’s what I’d explore next.</h2>
@@ -85,13 +85,15 @@ export function Ideas() {
         ))}
       </ul>
 
-      <div className="dt-more-sign">
-        <p>Let’s figure out the rest together.</p>
-        <svg viewBox="0 0 120 90" aria-hidden>
-          <path pathLength={1} d="M14 8C60 6 96 22 92 60" />
-          <path pathLength={1} d="M80 50l12 12 10-15" />
-        </svg>
-      </div>
+      {showSignoff && (
+        <div className="dt-more-sign">
+          <p>Let’s figure out the rest together.</p>
+          <svg viewBox="0 0 120 90" aria-hidden>
+            <path pathLength={1} d="M14 8C60 6 96 22 92 60" />
+            <path pathLength={1} d="M80 50l12 12 10-15" />
+          </svg>
+        </div>
+      )}
     </section>
   );
 }
