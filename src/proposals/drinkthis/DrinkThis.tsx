@@ -24,8 +24,11 @@ function useHiddenPage() {
   }, []);
 }
 
-function DrinkThisPage() {
+type Access = "full" | "preview";
+
+function DrinkThisPage({ access }: { access: Access }) {
   useHiddenPage();
+  const showProposal = access === "full";
 
   return (
     <div className="dt-page">
@@ -45,27 +48,31 @@ function DrinkThisPage() {
           </span>
           <span className="dt-for-date">Dec 2026</span>
         </div>
-        <button className="dt-jump" onClick={() => document.querySelector(".dt-prop-band")?.scrollIntoView({ behavior: "smooth" })}>
-          Skip to the proposal
-          <ArrowDown size={14} strokeWidth={2.4} />
-        </button>
+        {showProposal && (
+          <button className="dt-jump" onClick={() => document.querySelector(".dt-prop-band")?.scrollIntoView({ behavior: "smooth" })}>
+            Skip to the proposal
+            <ArrowDown size={14} strokeWidth={2.4} />
+          </button>
+        )}
       </header>
 
       <Story />
       <Ideas />
 
-      <div className="dt-prop-band">
-        <Proposal />
-      </div>
-      <Rail />
+      {showProposal && (
+        <div className="dt-prop-band">
+          <Proposal />
+        </div>
+      )}
+      <Rail showProposal={showProposal} />
     </div>
   );
 }
 
 /** A slim chapter rail on the left: where you are, and a click to jump. */
-function Rail() {
+function Rail({ showProposal }: { showProposal: boolean }) {
   // t -2: the ideas section, t -1: the proposal (both are found by selector, not by story position)
-  const stops = [...STORY_STOPS, { label: "More ideas", t: -2 }, { label: "The proposal", t: -1 }];
+  const stops = [...STORY_STOPS, { label: "More ideas", t: -2 }, ...(showProposal ? [{ label: "The proposal", t: -1 }] : [])];
   const [at, setAt] = useState(0);
   const [fill, setFill] = useState(0);
   const [dark, setDark] = useState(false);
@@ -76,24 +83,25 @@ function Rail() {
       raf = 0;
       const story = document.querySelector<HTMLElement>(".dt-story");
       const band = document.querySelector<HTMLElement>(".dt-prop-band");
-      if (!story || !band) return;
+      if (!story) return;
       const r = story.getBoundingClientRect();
       const span = r.height - window.innerHeight;
       const t = span > 0 ? Math.max(0, Math.min(1, -r.top / span)) * STORY_BEATS : 0;
-      const inProp = band.getBoundingClientRect().top < window.innerHeight * 0.5;
+      const inProp = !!band && band.getBoundingClientRect().top < window.innerHeight * 0.5;
       const ideas = document.querySelector<HTMLElement>(".dt-more");
       const inIdeas = !inProp && !!ideas && ideas.getBoundingClientRect().top < window.innerHeight * 0.5;
-      setDark(band.getBoundingClientRect().top < window.innerHeight * 0.5);
+      setDark(inProp);
       let i = 0;
       STORY_STOPS.forEach((s, k) => {
         if (t >= s.t - 0.05) i = k;
       });
-      setAt(inProp ? stops.length - 1 : inIdeas ? stops.length - 2 : i);
-      // fill: story progress across the first stops, then the last segment into the proposal
+      const ideasStop = showProposal ? stops.length - 2 : stops.length - 1;
+      setAt(inProp ? stops.length - 1 : inIdeas ? ideasStop : i);
+      // Fill the rail through the story, then the ideas and optional proposal.
       const seg = 1 / (stops.length - 1);
       const next = STORY_STOPS[i + 1]?.t ?? STORY_BEATS;
       const within = Math.max(0, Math.min(1, (t - STORY_STOPS[i].t) / (next - STORY_STOPS[i].t)));
-      setFill(inProp ? 1 : inIdeas ? seg * (stops.length - 2) : Math.min(1, seg * (i + within)));
+      setFill(inProp ? 1 : inIdeas ? seg * ideasStop : Math.min(1, seg * (i + within)));
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(frame);
@@ -106,7 +114,7 @@ function Rail() {
       window.removeEventListener("resize", on);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [showProposal]);
 
   const go = (t: number) => {
     if (t < 0) {
@@ -139,7 +147,8 @@ function Rail() {
 }
 
 // Light client-side gate (SHA-256 of the password, remembered for the browser session).
-const PASS_HASH = "8ba36ede1aa545ad0134565edcd06b59293e6ecc8e86eccffab5f6ee4ef90f23";
+const FULL_PASS_HASH = "8ba36ede1aa545ad0134565edcd06b59293e6ecc8e86eccffab5f6ee4ef90f23";
+const PREVIEW_PASS_HASH = "158a323a7ba44870f23d96f1516dd70aa48e9a72db4ebb026b0a89e212a208ab";
 const KEY = "dt-unlocked";
 
 async function sha(text: string) {
@@ -148,26 +157,31 @@ async function sha(text: string) {
 }
 
 export default function DrinkThis() {
-  const [ok, setOk] = useState(() => sessionStorage.getItem(KEY) === "1");
+  const [access, setAccess] = useState<Access | null>(() => {
+    const stored = sessionStorage.getItem(KEY);
+    return stored === "1" || stored === "full" ? "full" : stored === "preview" ? "preview" : null;
+  });
   const [value, setValue] = useState("");
   const [bad, setBad] = useState(false);
 
   useEffect(() => {
-    if (ok) return;
+    if (access) return;
     const meta = document.createElement("meta");
     meta.name = "robots";
     meta.content = "noindex, nofollow";
     document.head.append(meta);
     return () => meta.remove();
-  }, [ok]);
+  }, [access]);
 
-  if (ok) return <DrinkThisPage />;
+  if (access) return <DrinkThisPage access={access} />;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if ((await sha(value.trim())) === PASS_HASH) {
-      sessionStorage.setItem(KEY, "1");
-      setOk(true);
+    const hash = await sha(value.trim());
+    const nextAccess = hash === FULL_PASS_HASH ? "full" : hash === PREVIEW_PASS_HASH ? "preview" : null;
+    if (nextAccess) {
+      sessionStorage.setItem(KEY, nextAccess);
+      setAccess(nextAccess);
     } else {
       setBad(true);
     }
